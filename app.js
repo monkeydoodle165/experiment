@@ -1311,3 +1311,59 @@
       'knowing the weather.</p>' +
     '</li>'), log.firstChild);
 })();
+
+/* ---------- Change 78: the Charcoal Pitch ----------
+   Announced the same way as the rooms above, and runs after them, so it lands in front of them. */
+(function () {
+  'use strict';
+  function el(html) { var t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstChild; }
+  if (document.querySelector('a.room[href="charcoal.html"]')) return;
+
+  var nav = document.querySelector('.nav-links');
+  if (nav) nav.appendChild(el('<a href="charcoal.html">Charcoal</a>'));
+
+  var cta = document.querySelector('.cta-row');
+  if (cta) {
+    var first = cta.querySelector('.btn:not(.ghost)');
+    if (first) first.classList.add('ghost');
+    cta.insertBefore(el('<a class="btn" href="charcoal.html">Mind the charcoal pitch</a>'), cta.firstChild);
+  }
+
+  var rooms = document.querySelector('#rooms .rooms');
+  if (rooms) rooms.insertBefore(el(
+    '<a class="room" href="charcoal.html">' +
+      '<span class="room-tag">two days and nights</span>' +
+      '<h3>The Charcoal Pitch</h3>' +
+      '<p>From the field into the wood. A mound of cordwood buried under turf, lit down the middle, and eight vents round ' +
+      'its foot. Read the smoke, open and shut them, stake the hurdles against the wind, throw turf on the cover when it ' +
+      'blows, and have it charred before the carts come.</p>' +
+      '<span class="room-go">Into the coppice →</span>' +
+    '</a>'), rooms.firstChild);
+
+  var after = document.querySelector('#seed .afterword');
+  if (after) {
+    after.innerHTML = after.innerHTML
+      .replace('seventy-seven jobs', 'seventy-eight jobs')
+      .replace(/One integer, seventy-seven rooms\./, 'At <a href="charcoal.html">the Charcoal Pitch</a> it decides how dry ' +
+        'the wood was stacked and which way the wind goes round in the night. One integer, seventy-eight rooms.');
+  }
+
+  var log = document.querySelector('#log .log');
+  if (log) log.insertBefore(el(
+    '<li>' +
+      '<time>Change 78</time>' +
+      '<h3>Reading the smoke</h3>' +
+      '<p>The Seed Field stayed out in the open. Added <a href="charcoal.html">The Charcoal Pitch</a>, which goes into the ' +
+      'wood: two or three days and nights minding a charcoal pitch in one of twelve coppice woods, from Wyre Forest, Dean ' +
+      'and Ashdown to High Furness, the Blean and the Duddon valley, some time between 1760 and 1849. The day\'s number ' +
+      'stacks eight to sixteen cords of oak, ash, beech, birch, hazel or mixed coppice (alder, if the gunpowder mill is ' +
+      'buying), decides whether it was cut green or stacked two summers, finds the buyer (the ironmaster, the smiths, the ' +
+      'hop growers or the powder mill) and his price, sets the hour his carts come, and blows the weather for the whole burn: ' +
+      'settled, a wind going round the compass, squalls and showers, or a gale on the second night.</p>' +
+      '<p>The pitch burns as eight sides, each at its own pace. Every open vent, and every gust on to a vent, lets air into ' +
+      'that side: it chars faster, but a hot burn eats wood to ash, and too much air at once blows the cover and lets the ' +
+      'flame in until you patch it. The only way to see inside is the smoke, thick white while the wood sweats, yellow-grey ' +
+      'while it chars and thin blue when that side is done and wants shutting down. When the pitch is drawn the page sets ' +
+      'your coal beside a pitch left to itself and the old collier\'s rules, on the same wood and the same weather.</p>' +
+    '</li>'), log.firstChild);
+})();

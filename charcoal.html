@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Charcoal Pitch — Drift</title>
+<meta name="description" content="Two or three days and nights beside a charcoal pitch in a coppice wood. The day's number picks the wood, the cordwood and how well it was seasoned, the buyer and his price, the hour the carts come and the weather; read the smoke at eight vents, open and shut them, move the hurdles to windward and patch the cover when it blows, and draw the pitch before it all goes to ash.">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23121826'/%3E%3Cpath d='M3 26C6 14 26 14 29 26z' fill='%235c4a34'/%3E%3Ccircle cx='11' cy='12' r='3' fill='%23e8e8e0' opacity='.7'/%3E%3Ccircle cx='16' cy='7' r='4' fill='%23a6b8e0' opacity='.6'/%3E%3Ccircle cx='9' cy='25' r='1.6' fill='%23ff8a3a'/%3E%3Ccircle cx='23' cy='25' r='1.6' fill='%23ff8a3a'/%3E%3C/svg%3E">
+<style>  /* the nav has outgrown one line */
+  .nav-inner{height:auto;min-height:56px;padding:9px 0}
+  .nav-links{flex-wrap:wrap;justify-content:flex-end}
+
+  .plaque{border:1px solid var(--line);border-radius:16px;padding:26px 28px;margin-bottom:22px;
+    background:linear-gradient(160deg,rgba(255,138,58,.09),rgba(122,162,255,.04))}
+  .plaque h3{margin:0 0 6px;font-size:1.4rem;letter-spacing:-.01em;font-family:Georgia,"Times New Roman",serif}
+  .plaque .who{margin:0 0 8px;font:600 11px/1.3 ui-monospace,Menlo,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--accent2)}
+  .plaque p{margin:14px 0 0;color:var(--dim);font-size:.95rem}
+  .plaque b{color:var(--ink);font-weight:650}
+  .plaque .book{border-left:2px solid rgba(255,138,58,.5);padding-left:14px;font-family:Georgia,"Times New Roman",serif;font-style:italic}
+  .stage{border:1px solid var(--line);border-radius:16px;padding:16px 18px;background:rgba(11,15,22,.5);margin-top:18px}
+  .stage h5{margin:16px 0 8px;font:600 .68rem ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  .stage h5:first-child{margin-top:0}
+  .hud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(14,19,27,.7);margin-top:12px}
+  .hud div{min-width:0}
+  .hud span{display:block;font:600 .6rem ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  .hud b{display:block;font:600 .86rem ui-monospace,Menlo,monospace;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hud div.alarm b{color:#ffb27a}
+  .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+  .acts .btn{padding:8px 14px;font-size:.82rem}
+  .acts .btn[disabled]{opacity:.35;cursor:not-allowed;transform:none}
+  .acts .btn.act{flex:1 1 150px;text-align:left;line-height:1.25}
+  .acts .btn small{display:block;font-weight:500;opacity:.8;font-size:.74rem;margin-top:2px}
+  .acts .btn[aria-pressed="true"]{border-color:#ffb27a;color:#ffb27a}
+  .vents{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+  .vents .btn{padding:8px 12px;font-size:.82rem;text-align:left;line-height:1.25;min-width:0}
+  .vents .btn[disabled]{opacity:.35;cursor:not-allowed;transform:none}
+  .vents .btn em{font-style:normal;color:#ffb27a;font-weight:600}
+  .vents .btn small{display:block;font-weight:500;opacity:.8;font-size:.72rem;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .vents .btn.blown{border-color:#ff6a5a;color:#ff8a7a;background:rgba(255,106,90,.08)}
+  .keys{margin:10px 0 0;font-size:.8rem;color:var(--dim)}
+  .msg{margin:12px 0 0;padding:12px 16px;border-radius:12px;border:1px solid var(--line);background:rgba(11,15,22,.6);font-size:.92rem;color:var(--dim)}
+  .msg:empty{display:none}
+  .msg b{color:var(--ink)}
+  .msg .hot{color:#ff8a7a}
+  .verdict{margin:18px 0 0;padding:14px 18px;border-radius:14px;border:1px solid var(--line);font-size:.94rem;color:var(--dim)}
+  .verdict:empty{display:none}
+  .verdict p{margin:0 0 8px}
+  .verdict b{color:var(--ink)}
+  .verdict.good{border-color:rgba(100,240,200,.45);background:rgba(100,240,200,.06)}
+  .verdict.warn{border-color:rgba(255,206,106,.45);background:rgba(255,206,106,.06)}
+  #reveal p{color:var(--dim);font-size:.92rem;margin:10px 0 0}
+  .card{width:100%;border-collapse:collapse;margin-top:8px;font-size:.88rem}
+  .card td{padding:7px 8px;border-top:1px solid var(--line);color:var(--dim);vertical-align:top}
+  .card td.n{font:600 .86rem ui-monospace,Menlo,monospace;color:var(--ink);white-space:nowrap;text-align:right}
+  .card tr.tot td{color:var(--ink);font-weight:650}
+  .daybar{font-size:.9rem;color:var(--dim)}
+  .cellout{margin:8px 0 0;font:600 .78rem ui-monospace,Menlo,monospace;color:var(--dim)}
+  .plan{margin:12px 0 0;padding:10px 14px;border:1px solid rgba(255,138,58,.3);border-radius:12px;background:rgba(255,138,58,.05);font-size:.86rem;color:var(--dim)}
+  .plan b{color:#ffb27a;font-weight:600}
+  .plan i{color:#f2d36b;font-style:normal}
+  #pitch{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px;background:#0b0f16;touch-action:manipulation;cursor:pointer}
+
+  @media (max-width:760px){
+    .hud{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .vents{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @media (max-width:640px){
+    .nav{position:static}
+    .wrap{padding:0 16px}
+    .plaque{padding:20px 18px}
+    .stage{padding:14px 12px}
+  }
+</style>
+</head>
+<body class="plain">
+
+<nav class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="./"><span class="dot"></span>Drift</a>
+    <div class="nav-links">
+      <a href="./">Home</a>
+      <a href="garden.html">Garden</a>
+      <a href="chimes.html">Chimes</a>
+      <a href="lattice.html">Lattice</a>
+      <a href="almanac.html">Almanac</a>
+      <a href="observatory.html">Observatory</a>
+      <a href="atlas.html">Atlas</a>
+      <a href="menagerie.html">Menagerie</a>
+      <a href="orrery.html">Orrery</a>
+      <a href="codex.html">Codex</a>
+      <a href="chronicle.html">Chronicle</a>
+      <a href="folly.html">Folly</a>
+      <a href="engine.html">Engine</a>
+      <a href="loom.html">Loom</a>
+      <a href="exchange.html">Exchange</a>
+      <a href="gambit.html">Gambit</a>
+      <a href="warren.html">Warren</a>
+      <a href="inquest.html">Inquest</a>
+      <a href="span.html">Span</a>
+      <a href="junction.html">Junction</a>
+      <a href="bureau.html">Bureau</a>
+      <a href="foundry.html">Foundry</a>
+      <a href="kiln.html">Kiln</a>
+      <a href="lens.html">Lens</a>
+      <a href="tide.html">Tide</a>
+      <a href="belfry.html">Belfry</a>
+      <a href="apiary.html">Apiary</a>
+      <a href="lights.html">Lights</a>
+      <a href="trench.html">Trench</a>
+      <a href="gnomon.html">Gnomon</a>
+      <a href="heartwood.html">Heartwood</a>
+      <a href="benchmark.html">Benchmark</a>
+      <a href="herbarium.html">Herbarium</a>
+      <a href="seismograph.html">Seismograph</a>
+      <a href="glass.html">Glass</a>
+      <a href="cloister.html">Cloister</a>
+      <a href="assay.html">Assay</a>
+      <a href="pump.html">Pump</a>
+      <a href="pyx.html">Pyx</a>
+      <a href="ballot.html">Ballot</a>
+      <a href="mere.html">Mere</a>
+      <a href="hold.html">Hold</a>
+      <a href="wire.html">Wire</a>
+      <a href="press.html">Press</a>
+      <a href="vat.html">Vat</a>
+      <a href="lock.html">Lock</a>
+      <a href="spinet.html">Spinet</a>
+      <a href="gauge.html">Gauge</a>
+      <a href="ledger.html">Ledger</a>
+      <a href="regulator.html">Regulator</a>
+      <a href="sounding.html">Sounding</a>
+      <a href="fireworks.html">Fireworks</a>
+      <a href="aerostat.html">Aerostat</a>
+      <a href="mill.html">Mill</a>
+      <a href="trial.html">Trial</a>
+      <a href="plate.html">Plate</a>
+      <a href="forge.html">Forge</a>
+      <a href="bakehouse.html">Bakehouse</a>
+      <a href="ropewalk.html">Ropewalk</a>
+      <a href="hayfield.html">Hayfield</a>
+      <a href="dairy.html">Dairy</a>
+      <a href="saltpan.html">Saltpan</a>
+      <a href="chandlery.html">Chandlery</a>
+      <a href="maltings.html">Maltings</a>
+      <a href="ferry.html">Ferry</a>
+      <a href="tollgate.html">Tollgate</a>
+      <a href="lamplighter.html">Lamplighter</a>
+      <a href="firebreak.html">Firebreak</a>
+      <a href="icehouse.html">Icehouse</a>
+      <a href="meadow.html">Meadow</a>
+      <a href="decoy.html">Decoy</a>
+      <a href="lambing.html">Lambing</a>
+      <a href="sheepwash.html">Sheepwash</a>
+      <a href="hopgarden.html">Hop Garden</a>
+      <a href="cidermill.html">Cider Mill</a>
+      <a href="threshing.html">Threshing</a>
+      <a href="sowing.html">Sowing</a>
+      <a href="charcoal.html" class="on">Charcoal</a>
+    </div>
+  </div>
+</nav>
+
+<header class="page-head">
+  <div class="wrap">
+    <p class="kicker">page seventy-eight</p>
+    <h1>The Charcoal Pitch</h1>
+    <p class="lede">
+      The Seed Field went out into the open. This room goes into the wood. Before coke, every furnace, forge, oast and
+      powder mill in England ran on charcoal, and the charcoal was made in the coppices by colliers who built a mound of
+      cordwood, buried it under turf and earth, set it alight down the middle and then did not leave it for two or three days
+      and nights. Let in too much air and the wood burns to ash; too little and it will not char before the carts come. The
+      only way to see inside is the smoke.
+    </p>
+  </div>
+</header>
+
+<main>
+
+  <section class="panel">
+    <div class="wrap">
+      <div class="plaque">
+        <p class="who" id="rWho">—</p>
+        <h3 id="rName">—</h3>
+        <p id="rBlurb">—</p>
+        <p class="book" id="rBook">—</p>
+      </div>
+
+      <div class="stage">
+        <canvas id="pitch" width="640" height="460" aria-label="A clearing in a coppice wood, from a little above: the collier's turf hut, and in the middle the pitch, a low mound of earth and turf with eight numbered vents round its foot. Smoke rises from each vent and drifts with the wind; it is thick white while the wood is still drying, yellow-grey while it chars, and thin blue when that side is done. Flame breaks through the cover where it has blown. Wattle hurdles stand on the side you have moved them to, and the wind is shown on a compass at the top right. Under the clearing, the whole burn until the carts come: the wind as bars, rain as blue dots, nights shaded, blows as red marks, and lines for the coal made and the wood lost to ash."></canvas>
+        <p class="cellout" id="cellOut">—</p>
+        <div class="hud" aria-live="off">
+          <div><span>Clock</span><b id="hWhen">—</b></div>
+          <div id="hWindBox"><span>Wind</span><b id="hWind">—</b></div>
+          <div id="hCartsBox"><span>Carts</span><b id="hCarts">—</b></div>
+          <div id="hSmokeBox"><span>Smoke</span><b id="hSmoke">—</b></div>
+        </div>
+        <p class="plan" id="plan" aria-live="polite">—</p>
+        <h5 style="margin-top:14px">The pitch</h5>
+        <div class="acts">
+          <button class="btn act" type="button" id="bRun">Light the pitch</button>
+          <button class="btn ghost act" type="button" id="bFast" aria-pressed="false">Sleep through it<small>let the hours go by faster</small></button>
+          <button class="btn ghost act" type="button" id="bScreen">Move the hurdles<small>stake them on the windward side</small></button>
+          <button class="btn ghost act" type="button" id="bDraw">Draw the pitch</button>
+        </div>
+        <h5 style="margin-top:14px">The eight vents round the foot: shut, half or open</h5>
+        <div class="vents" id="vents"></div>
+        <p class="keys">Every vent you open lets air into that side, and the wind blowing on to a vent does the same. More air chars the wood faster and eats more of it to ash; too much at once and the cover <b>blows</b>, and flame burns the wood away until you throw turf on it. A side that is done smokes thin and blue, and should be shut down; a side still smoking white is behind. The hurdles break the wind on whichever side you stake them. Keys: <code>1</code>&ndash;<code>8</code> a vent (or patch a blow), <code>Space</code> light or pause, <code>F</code> faster, <code>H</code> the hurdles, <code>D</code> draw. Point at a vent to read its smoke; click it to change it.</p>
+      </div>
+      <div class="msg" id="msg" aria-live="polite"></div>
+
+      <div class="verdict" id="verdict" aria-live="polite"></div>
+      <div class="stage" id="reveal" style="display:none"></div>
+
+      <div class="controls" style="margin-top:18px">
+        <button class="btn small ghost" type="button" id="bAgain" style="display:none">Build the same pitch again</button>
+      </div>
+
+      <div class="rack">
+        <div class="rack-row">
+          <span class="rack-label">Day</span>
+          <div class="controls">
+            <button class="btn small ghost" id="btnDayPrev" type="button">← Yesterday’s</button>
+            <button class="btn small ghost" id="btnDayToday" type="button">Today’s</button>
+            <button class="btn small ghost" id="btnDayNext" type="button">Tomorrow’s →</button>
+          </div>
+          <span class="daybar" id="dayOut">—</span>
+        </div>
+      </div>
+      <p class="hint canvas-hint">Every day is a different wood and a different few nights: settled weather where the pitch all but minds itself, a wind that works its way round the compass, squalls and showers, or a gale that arrives on the second night when you are least awake for it.</p>
+    </div>
+  </section>
+
+  <section class="panel alt">
+    <div class="wrap">
+      <h2>What is real here and what is not</h2>
+      <p class="sub">
+        Colliers, coppice cordwood, pitches built round a central stake and covered with turf and earth, vents at the foot,
+        wattle hurdles against the wind, reading the burn by the colour of the smoke, and the furnaces, forges, oasts and
+        gunpowder mills that bought the coal are all real, and so are the woods. The pitch, the weather, the buyer, the
+        price and the hour the carts come are the day&rsquo;s number.
+      </p>
+      <ol class="steps">
+        <li>
+          <span class="step-n">01</span>
+          <h3>The collier</h3>
+          <p>Charcoal burners worked the coppices from spring to autumn, often as families, and lived beside the pitch in
+             huts of poles and turf because a burn could not be left. They slept in snatches, and some sat on one-legged
+             stools so that they fell off if they dozed.</p>
+        </li>
+        <li>
+          <span class="step-n">02</span>
+          <h3>The pitch</h3>
+          <p>Cordwood was stood on end round a central stake, the motty peg, in a mound perhaps fifteen feet across, then
+             thatched with bracken or straw and sealed with turf and earth. The peg was pulled, hot coals dropped down the
+             hole, and from then on the burn was steered by opening and stopping holes in the cover.</p>
+        </li>
+        <li>
+          <span class="step-n">03</span>
+          <h3>The buyers</h3>
+          <p>Until coke took over in the eighteenth and nineteenth centuries, iron was smelted with charcoal, and the furnaces
+             of the Weald, Dean and Furness ate whole woods of it. Hop growers wanted it for the oasts, and gunpowder makers
+             paid most for alder and alder buckthorn, which ground to the finest powder.</p>
+        </li>
+        <li>
+          <span class="step-n">04</span>
+          <h3>What the page simplifies</h3>
+          <p>Eight sides of the pitch that each burn at their own pace, one number for how much air each gets, a fixed rule
+             for when the cover blows, and the coal all sold at one price. There is no cooling, no sorting, no sacking, no
+             wet earth that has to be carried, and every rate, yield and price is a sensible guess, not the accounts of any
+             real wood.</p>
+        </li>
+      </ol>
+
+      <p class="sub afterword">
+        Seventy-eight rooms, and one number doing all the work. Today it decides how dry the wood was stacked, which way
+        the wind goes round in the night, and the hour the ironmaster&rsquo;s carts come up the forest road.
+      </p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Static HTML, CSS and JavaScript. No trackers, no cookies, nothing stored.</p>
+    <p class="dim"><a href="./">Back to the front page</a></p>
+  </div>
+</footer>
+
+<script>
+/* Drift — The Charcoal Pitch
+   Two or three days and nights minding a charcoal pitch in a coppice wood.
+   The day's number picks the wood, the cordwood, the buyer, the carts and the weather. No dependencies. */
+(function () {
+  'use strict';
+
+  /* ---------- the day's number ---------- */
+  function rng(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6d2b79f5) >>> 0;
+      var t = a;
+      t = Math.imul(t ^ (t >>> 15), 1 | t);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function dateFor(offset) {
+    var d = new Date();
+    d.setHours(12, 0, 0, 0);
+    d.setDate(d.getDate() + offset);
+    return d;
+  }
+  function seedFor(d) {
+    var s = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+    var h = s ^ 0x9e3779b9;
+    h = Math.imul(h ^ (h >>> 16), 2246822507);
+    h = Math.imul(h ^ (h >>> 13), 3266489909);
+    return ((h ^ (h >>> 16)) ^ 0xc0a1) >>> 0;   /* this room's salt: the pitch */
+  }
+  /* a fixed chance for a given hour and vent, the same whoever is minding the pitch */
+  function chance(seed, hour, i) {
+    var h = (seed ^ Math.imul(hour + 1, 0x85ebca6b) ^ Math.imul(i + 7, 0xc2b2ae35)) >>> 0;
+    h = Math.imul(h ^ (h >>> 16), 0x7feb352d);
+    h = Math.imul(h ^ (h >>> 15), 0x846ca68b);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+  }
+
+  /* ---------- the woods ---------- */
+  var WOODS_ = [
+    { name: 'Wyre Forest', county: 'Worcestershire', buyers: ['furnace', 'forge'] },
+    { name: 'the Forest of Dean', county: 'Gloucestershire', buyers: ['furnace', 'forge'] },
+    { name: 'Ashdown Forest', county: 'Sussex', buyers: ['furnace', 'oast'] },
+    { name: 'High Furness', county: 'Lancashire', buyers: ['furnace', 'powder'] },
+    { name: 'the Blean', county: 'Kent', buyers: ['powder', 'oast'] },
+    { name: 'Alice Holt', county: 'Hampshire', buyers: ['forge', 'oast'] },
+    { name: 'Wychwood', county: 'Oxfordshire', buyers: ['forge'] },
+    { name: 'Cannock Chase', county: 'Staffordshire', buyers: ['furnace', 'forge'] },
+    { name: 'Rockingham Forest', county: 'Northamptonshire', buyers: ['forge'] },
+    { name: 'the Duddon valley', county: 'Cumberland', buyers: ['furnace', 'powder'] },
+    { name: 'Bringewood Chase', county: 'Herefordshire', buyers: ['furnace', 'forge'] },
+    { name: 'the Weald at Heathfield', county: 'Sussex', buyers: ['furnace', 'oast'] }
+  ];
+  var TIMBER = {
+    oak:    { name: 'oak',    yield: 1.0,  speed: 0.86 },
+    ash:    { name: 'ash',    yield: 0.95, speed: 1.0 },
+    beech:  { name: 'beech',  yield: 0.96, speed: 0.94 },
+    birch:  { name: 'birch',  yield: 0.86, speed: 1.1 },
+    hazel:  { name: 'hazel',  yield: 0.82, speed: 1.14 },
+    mixed:  { name: 'mixed coppice', yield: 0.9, speed: 1.0 },
+    alder:  { name: 'alder',  yield: 0.78, speed: 1.18 }
+  };
+  var TIMBER_KEYS = ['oak', 'oak', 'ash', 'beech', 'birch', 'hazel', 'mixed'];
+  var BUYERS = {
+    furnace: { name: 'the ironmaster', what: 'for the blast furnace', price: [15, 21] },
+    forge:   { name: 'the smiths of the market town', what: 'for their forges', price: [19, 25] },
+    oast:    { name: 'the hop growers', what: 'to dry hops in the oasts', price: [21, 27] },
+    powder:  { name: 'the gunpowder mill', what: 'to grind into powder', price: [28, 36] }
+  };
+  var SEASONING = [
+    { name: 'cut green this spring', m: 0.9 },
+    { name: 'seasoned one summer', m: 0.6 },
+    { name: 'seasoned a year', m: 0.42 },
+    { name: 'stacked two summers', m: 0.3 }
+  ];
+  var WEATHERS = [
+    { key: 'settled', name: 'settled weather', line: 'High pressure and light airs: smoke goes straight up, and the pitch burns as it is told.' },
+    { key: 'veering', name: 'a wind going round', line: 'The wind will not settle: it starts in one quarter and works its way round the compass.' },
+    { key: 'squally', name: 'squally, with showers', line: 'Gusts and showers out of a grey sky; the cover is never still for long.' },
+    { key: 'gale', name: 'a gale coming', line: 'Quiet to begin with. The old men say it will blow before the pitch is done.' }
+  ];
+  var MONTHS = ['April', 'May', 'June', 'July', 'August', 'September', 'October'];
+  var VENTS = 8, VENT_D = [0.08, 0.35, 0.7], VENT_WORD = ['shut', 'half', 'open'];
+  var COMPASS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+  var COMPASS_LONG = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
+  var K = 0.088, BLOW_AT = 0.95, STEP = 0.25, SACKS_PER_CORD = 10.5, START_HOUR = 8;
+
+  function clamp(x, a, b) { return x < a ? a : (x > b ? b : x); }
+  function angDiff(a, b) { var d = Math.abs(a - b) % (Math.PI * 2); return d > Math.PI ? Math.PI * 2 - d : d; }
+  function ventAngle(i) { return i * Math.PI / 4; }
+  function compassOf(a) { return Math.round(((a % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) / (Math.PI / 4)) % 8; }
+  function money(s) {
+    var neg = s < 0;
+    s = Math.round(Math.abs(s));
+    return (neg ? '−' : '') + '£' + Math.floor(s / 20) + ' ' + (s % 20) + 's';
+  }
+  function clock(t) {
+    var h = START_HOUR + Math.floor(t);
+    var day = Math.floor(h / 24) + 1, hh = h % 24;
+    var lbl = hh === 0 ? 'midnight' : hh === 12 ? 'noon' : (hh % 12) + (hh < 12 ? ' am' : ' pm');
+    return 'Day ' + day + ', ' + lbl;
+  }
+  function isNight(t) { var hh = (START_HOUR + t) % 24; return hh < 5.5 || hh > 20; }
+  function windWord(s) {
+    if (s > 0.8) return 'a gale';
+    if (s > 0.6) return 'strong';
+    if (s > 0.4) return 'fresh';
+    if (s > 0.2) return 'light';
+    return 'calm';
+  }
+
+  /* ---------- a pitch from a number ---------- */
+  function makePitch(seed) {
+    var R = rng(seed);
+    var P = { seed: seed };
+    P.wood = WOODS_[Math.floor(R() * WOODS_.length)];
+    P.year = 1760 + Math.floor(R() * 90);
+    P.month = MONTHS[Math.floor(R() * MONTHS.length)];
+    var bk = P.wood.buyers[Math.floor(R() * P.wood.buyers.length)];
+    if (bk === 'furnace' && P.wood.county === 'Sussex' && P.year > 1810) bk = 'oast';   /* the last Wealden furnace was out by 1813 */
+    P.buyer = BUYERS[bk];
+    P.timberKey = bk === 'powder' ? 'alder' : TIMBER_KEYS[Math.floor(R() * TIMBER_KEYS.length)];
+    P.timber = TIMBER[P.timberKey];
+    P.season = SEASONING[Math.floor(R() * SEASONING.length)];
+    P.cords = 8 + Math.floor(R() * 9);
+    P.price = P.buyer.price[0] + Math.floor(R() * (P.buyer.price[1] - P.buyer.price[0] + 1));
+    P.carts = 46 + Math.floor(R() * 21);
+    P.weather = WEATHERS[Math.floor(R() * WEATHERS.length)];
+    /* each vent's share of the wood and how wet that side was stacked */
+    P.share = []; P.m = [];
+    var tot = 0;
+    for (var i = 0; i < VENTS; i++) { var s = 0.85 + R() * 0.3; P.share.push(s); tot += s; P.m.push(clamp(P.season.m + (R() - 0.5) * 0.18, 0.2, 1)); }
+    for (var j = 0; j < VENTS; j++) P.share[j] /= tot;
+    /* the weather for each hour until the carts come */
+    var H = P.carts + 2, w = P.weather.key;
+    P.dir = []; P.spd = []; P.rain = [];
+    var dir = R() * Math.PI * 2, base = w === 'settled' ? 0.18 : w === 'veering' ? 0.38 : w === 'squally' ? 0.36 : 0.22;
+    var turn = (R() < 0.5 ? 1 : -1) * (Math.PI * 1.5) / H;
+    var galeAt = 22 + Math.floor(R() * 26), galeLen = 9 + Math.floor(R() * 6);
+    var sp = base, rn = 0;
+    for (var h = 0; h < H; h++) {
+      if (w === 'veering') dir += turn + (R() - 0.5) * 0.12;
+      else dir += (R() - 0.5) * (w === 'squally' ? 0.5 : 0.16);
+      var diurnal = 0.06 * Math.sin((START_HOUR + h - 9) / 24 * Math.PI * 2);
+      sp = clamp(sp + (base + diurnal - sp) * 0.25 + (R() - 0.5) * 0.1, 0.02, 1);
+      var gust = 0;
+      if (w === 'squally' && R() < 0.12) gust = 0.3 + R() * 0.3;
+      if (w === 'gale' && h >= galeAt - 3 && h < galeAt + galeLen) {
+        var g = h < galeAt ? (h - galeAt + 4) / 4 : 1 - Math.max(0, h - galeAt - galeLen + 3) / 4;
+        gust = Math.max(gust, 0.62 * g + R() * 0.12);
+        if (h === galeAt) dir += Math.PI / 3;
+      }
+      var wetness = w === 'settled' ? 0.06 : w === 'squally' ? 0.3 : w === 'gale' ? 0.18 : 0.15;
+      rn = R() < wetness ? 0.3 + R() * 0.7 : rn * 0.4;
+      if (w === 'gale' && h >= galeAt && h < galeAt + galeLen && R() < 0.5) rn = Math.max(rn, 0.6);
+      P.dir.push(dir); P.spd.push(clamp(sp + gust, 0, 1)); P.rain.push(rn < 0.08 ? 0 : rn);
+    }
+    P.galeAt = w === 'gale' ? galeAt : -1;
+    return P;
+  }
+
+  /* ---------- the pitch, minded ---------- */
+  function newState() {
+    var st = { t: 0, vent: [], p: [], loss: [], strain: [], blow: [], blowAge: [], screen: null, drawn: false, blows: [] };
+    for (var i = 0; i < VENTS; i++) { st.vent.push(1); st.p.push(0); st.loss.push(0); st.strain.push(0); st.blow.push(false); st.blowAge.push(0); }
+    return st;
+  }
+  function exposure(P, st, i, h) {
+    var e = Math.max(0, Math.cos(angDiff(ventAngle(i), P.dir[h])));
+    if (st.screen != null && angDiff(ventAngle(i), st.screen) < 1.2) e *= 0.3;
+    return e;
+  }
+  function draught(P, st, i, h) {
+    var v = st.vent[i];
+    var d = VENT_D[v] + 0.12 + 0.9 * P.spd[h] * exposure(P, st, i, h) * (v > 0 ? 1 : 0.4) - P.rain[h] * 0.1;
+    if (st.blow[i]) d += 0.7;
+    return Math.max(0, d);
+  }
+  function stage(P, st, i) {
+    var p = st.p[i], m = P.m[i];
+    if (p < 0.08) return 'cold';
+    if (p < m) return 'drying';
+    if (p < m + 1) return 'charring';
+    return 'done';
+  }
+  function charred(P, st, i) { return clamp(st.p[i] - P.m[i], 0, 1); }
+  function step(P, st, dt) {
+    var h = Math.min(Math.floor(st.t), P.dir.length - 1);
+    var prevHour = Math.floor(st.t), nextHour = Math.floor(st.t + dt);
+    var mean = 0;
+    for (var a = 0; a < VENTS; a++) mean += st.p[a];
+    mean /= VENTS;
+    var np = st.p.slice();
+    for (var i = 0; i < VENTS; i++) {
+      var d = draught(P, st, i, h);
+      var lit = st.p[i] > 0.08 || st.t > 3 + i % 3;
+      var rate = lit ? K * P.timber.speed * Math.max(0, d - 0.12) : 0;
+      if (st.t < 6) rate = Math.max(rate, 0.012);            /* the fire working out from the centre */
+      var nb = (st.p[(i + 1) % VENTS] + st.p[(i + 7) % VENTS]) / 2;
+      np[i] += rate * dt + 0.025 * Math.max(0, nb - st.p[i]) * dt;
+      var stg = stage(P, st, i);
+      if (stg === 'charring') st.loss[i] += 0.22 * Math.max(0, d - 0.3) * rate * dt;   /* a hot burn eats the wood */
+      if (stg === 'done') st.loss[i] += 0.012 * Math.max(0, d - 0.1) * dt;
+      if (st.blow[i]) {
+        st.loss[i] += 0.035 * dt;
+        st.blowAge[i] += dt;
+        if (st.blowAge[i] >= 6) { st.blow[i] = false; st.blowAge[i] = 0; }   /* the cover slumps back on its own */
+      } else if (stg !== 'cold') {
+        if (d > BLOW_AT) st.strain[i] += (d - BLOW_AT) * 0.55 * dt;
+        else st.strain[i] = Math.max(0, st.strain[i] - 0.1 * dt);
+        var gusty = nextHour > prevHour && P.spd[h] > 0.6 && st.vent[i] > 0 && exposure(P, st, i, h) > 0.5 &&
+          chance(P.seed, nextHour, i) < 0.06 * (P.spd[h] - 0.6) / 0.4;
+        if (st.strain[i] > 1 || gusty) {
+          st.blow[i] = true; st.blowAge[i] = 0; st.strain[i] = 0;
+          st.blows.push({ t: st.t, i: i });
+        }
+      }
+      st.loss[i] = Math.min(st.loss[i], 0.95);
+    }
+    st.p = np;
+    st.t += dt;
+  }
+  function patch(st, i) {
+    if (!st.blow[i]) return false;
+    st.blow[i] = false; st.blowAge[i] = 0; st.strain[i] = 0.3;
+    return true;
+  }
+  function allDone(P, st) {
+    for (var i = 0; i < VENTS; i++) if (stage(P, st, i) !== 'done') return false;
+    return true;
+  }
+  function tally(P, st) {
+    var t = { coal: 0, brands: 0, ash: 0, per: [] };
+    for (var i = 0; i < VENTS; i++) {
+      var c = charred(P, st, i), keep = 1 - st.loss[i], sh = P.share[i];
+      var row = { coal: sh * c * keep, brands: sh * (1 - c) * keep, ash: sh * st.loss[i] };
+      t.per.push(row);
+      t.coal += row.coal; t.brands += row.brands; t.ash += row.ash;
+    }
+    t.sacks = P.cords * SACKS_PER_CORD * P.timber.yield * t.coal;
+    t.value = t.sacks / 12 * P.price;
+    t.brandSacks = P.cords * SACKS_PER_CORD * P.timber.yield * t.brands;
+    return t;
+  }
+
+  /* ---------- two other colliers on the same pitch ---------- */
+  function policyAlone(P, st) { /* vents left at half, nobody to patch a blow */ }
+  function policyCollier(P, st) {
+    var h = Math.min(Math.floor(st.t), P.dir.length - 1);
+    for (var i = 0; i < VENTS; i++) patch(st, i);
+    if (P.spd[h] > 0.38 && (st.screen == null || angDiff(st.screen, P.dir[h]) > 0.7)) st.screen = P.dir[h];
+    var mean = 0, n = 0;
+    for (var j = 0; j < VENTS; j++) if (stage(P, st, j) !== 'done') { mean += st.p[j] - P.m[j]; n++; }
+    mean = n ? mean / n : 0;
+    for (var k = 0; k < VENTS; k++) {
+      var stg = stage(P, st, k), e = exposure(P, st, k, h) * P.spd[h];
+      var v = 1;
+      if (stg === 'done') v = 0;
+      else if (stg === 'cold') v = 1;
+      else if (e > 0.3) v = 0;
+      else if (e > 0.12) v = 1;
+      else if (st.p[k] - P.m[k] < mean - 0.08 || P.carts - st.t < 14) v = 2;
+      st.vent[k] = v;
+      if (v === 2 && draught(P, st, k, h) > BLOW_AT - 0.05) st.vent[k] = 1;
+    }
+  }
+  function runPlan(P, policy, drawWhenDone) {
+    var st = newState();
+    while (st.t < P.carts - 1e-9) {
+      if (Math.abs(st.t - Math.round(st.t)) < 1e-9) policy(P, st);
+      step(P, st, STEP);
+      if (drawWhenDone && allDone(P, st)) break;
+    }
+    st.drawn = true;
+    return st;
+  }
+
+  /* ---------- page ---------- */
+  function $(id) { return document.getElementById(id); }
+  var cv = $('pitch'), ctx = cv.getContext('2d');
+  var W = cv.width, H = cv.height;
+  var offset = 0, P = null, S = null, hover = null, running = false, fast = false, acc = 0, lastNow = 0, lastHud = 0;
+  var trees = [], warned = false, toldDone = false;
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var CX = 330, CY = 218, RX = 150, RY = 50, DOME = 80;
+  var SLOW = 1.4, FAST = 5;   /* hours of the pitch to a second of yours */
+
+  function now_() { return (window.performance && performance.now) ? performance.now() : Date.now(); }
+  function hourNow() { return Math.min(Math.floor(S.t), P.dir.length - 1); }
+
+  function newGame() {
+    P = makePitch(seedFor(dateFor(offset)));
+    S = newState();
+    S.hist = [{ c: 0, a: 0 }];
+    running = false; acc = 0; warned = false; toldDone = false;
+    var R = rng(P.seed ^ 0x7ee5);
+    trees = [];
+    for (var x = -10; x < W + 20; x += 14 + R() * 18) trees.push({ x: x, h: 34 + R() * 46, w: 16 + R() * 22, tone: R() });
+    $('verdict').innerHTML = ''; $('verdict').className = 'verdict';
+    $('reveal').style.display = 'none'; $('reveal').innerHTML = '';
+    $('bAgain').style.display = 'none';
+    $('msg').innerHTML = '';
+    plaque(); dayLabel(); refresh(); draw();
+  }
+
+  function plaque() {
+    $('rWho').textContent = P.wood.name.charAt(0).toUpperCase() + P.wood.name.slice(1) + ', ' + P.wood.county + ' · ' + P.month + ' ' + P.year;
+    $('rName').textContent = P.cords + ' cords of ' + P.timber.name + ', ' + P.season.name;
+    $('rBlurb').innerHTML = 'The cordwood is stood on end round the motty peg, thatched with bracken and covered over with turf and ' +
+      'earth, with eight vents left round the foot. The coal goes to <b>' + P.buyer.name + '</b> ' + P.buyer.what + ' at <b>' + P.price +
+      's a dozen sacks</b>, and the carts come for it at <b>' + clock(P.carts) + '</b>, ' + P.carts + ' hours after you light it. ' +
+      'Whatever is not charcoal by then goes back in the next pitch as brands; whatever burns too hot is ash.';
+    $('rBook').textContent = P.weather.line;
+  }
+
+  function dayLabel() {
+    var d = dateFor(offset);
+    var t = d.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    $('dayOut').textContent = (offset === 0 ? 'Today’s pitch: ' : 'The pitch for ') + t;
+  }
+
+  function smokeWord(i) {
+    if (S.blow[i]) return 'flame through the cover';
+    var s = stage(P, S, i), c = charred(P, S, i);
+    if (s === 'cold') return 'no smoke yet';
+    if (s === 'drying') return 'thick white smoke';
+    if (s === 'charring') return c < 0.5 ? 'yellow-grey, sharp' : 'grey-blue, thinning';
+    return 'thin blue, nearly clear';
+  }
+  function smokeLong(i) {
+    if (S.blow[i]) return 'The cover has blown and flame is eating the wood. Click it to throw turf on.';
+    var s = stage(P, S, i);
+    if (s === 'cold') return 'The fire has not worked out to this side yet.';
+    if (s === 'drying') return 'Thick white smoke: the wood is still sweating out its water.';
+    if (s === 'charring') return charred(P, S, i) < 0.5 ? 'Yellow-grey smoke with a sharp tar smell: it is charring.' : 'The smoke is thinning and going blue: charring well, not long now.';
+    return 'Thin blue smoke, almost clear: this side is done. Any draught now only burns charcoal to ash.';
+  }
+
+  function refresh() {
+    var h = hourNow();
+    $('hWhen').textContent = S.drawn ? 'Drawn, ' + clock(S.t) : (S.t === 0 ? 'Not yet lit' : clock(S.t));
+    $('hWind').textContent = windWord(P.spd[h]) + (P.spd[h] > 0.2 ? ' from the ' + COMPASS[compassOf(P.dir[h])] : '') + (P.rain[h] ? ', rain' : '');
+    $('hWindBox').className = P.spd[h] > 0.6 ? 'alarm' : '';
+    var left = P.carts - S.t;
+    $('hCarts').textContent = S.drawn ? 'loaded' : (left <= 0 ? 'here' : 'in ' + Math.ceil(left) + ' h');
+    $('hCartsBox').className = !S.drawn && left < 8 ? 'alarm' : '';
+    var counts = { white: 0, grey: 0, blue: 0, cold: 0, flame: 0 };
+    for (var i = 0; i < VENTS; i++) {
+      var s = S.blow[i] ? 'flame' : ({ cold: 'cold', drying: 'white', charring: 'grey', done: 'blue' })[stage(P, S, i)];
+      counts[s]++;
+    }
+    var parts = [];
+    if (counts.flame) parts.push(counts.flame + ' flame');
+    if (counts.white) parts.push(counts.white + ' white');
+    if (counts.grey) parts.push(counts.grey + ' grey');
+    if (counts.blue) parts.push(counts.blue + ' blue');
+    if (counts.cold) parts.push(counts.cold + ' none');
+    $('hSmoke').textContent = parts.join(' · ');
+    $('hSmokeBox').className = counts.flame ? 'alarm' : '';
+
+    var plan = $('plan');
+    if (S.drawn) plan.innerHTML = 'The pitch is drawn and raked out. The verdict is below.';
+    else if (S.t === 0) plan.innerHTML = 'The pitch is built. Drop a shovel of hot coals down the middle when the peg is pulled, and it is yours for the next ' + P.carts + ' hours.';
+    else {
+      var w = P.spd[h];
+      plan.innerHTML = (isNight(S.t) ? 'Night. ' : '') + 'The wind is <b>' + windWord(w) + '</b>' +
+        (w > 0.2 ? ' from the <b>' + COMPASS_LONG[compassOf(P.dir[h])] + '</b>' : '') +
+        (S.screen != null ? '; the hurdles stand to the ' + COMPASS_LONG[compassOf(S.screen)] : '; the hurdles are still stacked by the hut') + '. ' +
+        (P.galeAt >= 0 && S.t < P.galeAt && S.t > P.galeAt - 8 ? '<i>The sky is going wild to windward.</i> ' : '') +
+        (P.rain[h] ? 'Rain is hissing on the cover.' : '');
+    }
+
+    var vents = $('vents');
+    vents.innerHTML = '';
+    for (var k = 0; k < VENTS; k++) {
+      (function (i) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'btn ghost vent' + (S.blow[i] ? ' blown' : '');
+        b.disabled = S.drawn;
+        b.innerHTML = (i + 1) + ' · ' + COMPASS[i] + ' <em>' + (S.blow[i] ? 'patch it' : VENT_WORD[S.vent[i]]) + '</em><small>' + smokeWord(i) + '</small>';
+        b.setAttribute('aria-label', 'Vent ' + COMPASS_LONG[i] + ', ' + VENT_WORD[S.vent[i]] + ', ' + smokeWord(i));
+        b.addEventListener('click', function () { ventClick(i); });
+        vents.appendChild(b);
+      })(k);
+    }
+    $('bRun').textContent = S.t === 0 ? 'Light the pitch' : (running ? 'Pause' : 'Carry on');
+    $('bRun').disabled = S.drawn;
+    $('bFast').setAttribute('aria-pressed', fast ? 'true' : 'false');
+    $('bFast').disabled = S.drawn;
+    $('bScreen').disabled = S.drawn || S.t === 0;
+    $('bDraw').disabled = S.drawn || S.t < 12;
+    $('bDraw').innerHTML = 'Draw the pitch<small>' + (S.t < 12 ? 'not before twelve hours' : 'rake it out now and bag what is coal') + '</small>';
+  }
+
+  function say(html) { $('msg').innerHTML = '<b>' + clock(S.t) + '.</b> ' + html; }
+
+  function ventClick(i) {
+    if (S.drawn) return;
+    if (S.blow[i]) {
+      patch(S, i);
+      say('You throw turf and wet earth on the ' + COMPASS_LONG[i] + ' side and beat it down with the back of the shovel. The flame goes under.');
+    } else {
+      S.vent[i] = (S.vent[i] + 1) % 3;
+    }
+    refresh(); draw();
+  }
+
+  function toggleRun() {
+    if (S.drawn) return;
+    if (S.t === 0 && !running) say('You drop the coals down the middle and stop the top with a turf. White smoke begins to come through the cover.');
+    running = !running;
+    lastNow = now_();
+    refresh();
+  }
+
+  function advance(hours) {
+    acc += hours;
+    while (acc >= STEP && !S.drawn) {
+      acc -= STEP;
+      var before = S.blows.length, slump = S.blow.slice(), hr = Math.floor(S.t);
+      step(P, S, STEP);
+      if (Math.floor(S.t) > hr) {
+        var t = tally(P, S);
+        S.hist.push({ c: t.coal, a: t.ash });
+      }
+      for (var b = before; b < S.blows.length; b++) {
+        var i = S.blows[b].i;
+        say('<span class="hot">The cover has blown at the ' + COMPASS_LONG[i] + ' vent</span> and flame is eating the wood. Patch it: click it, or press ' + (i + 1) + '.');
+      }
+      for (var j = 0; j < VENTS; j++) if (slump[j] && !S.blow[j]) say('The blow on the ' + COMPASS_LONG[j] + ' side has fallen in on itself, but not before it burnt a good deal of wood to ash.');
+      if (!toldDone && allDone(P, S)) { toldDone = true; say('Every vent is smoking thin and blue: the whole pitch is charred. Shut it down and draw it, or the draught eats the coal.'); }
+      if (!warned && P.carts - S.t <= 6 && P.carts - S.t > 0) { warned = true; say('You can hear the carts on the forest road: about six hours, and they will not wait.'); }
+      if (S.t >= P.carts - 1e-9) { say('The carts are here. The pitch is drawn as it stands.'); drawPitch(); }
+    }
+  }
+
+  function drawPitch() {
+    if (S.drawn) return;
+    S.drawn = true; running = false;
+    refresh(); finish(); draw();
+  }
+
+  function dozens(sacks) {
+    var dz = Math.floor(sacks / 12), r = Math.round(sacks - dz * 12);
+    if (r === 12) { dz++; r = 0; }
+    return (dz ? dz + ' dozen' : '') + (dz && r ? ' and ' : '') + (r || !dz ? r + ' sack' + (r === 1 ? '' : 's') : '');
+  }
+
+  function finish() {
+    var you = tally(P, S);
+    var others = [
+      { name: 'Left to itself', note: 'every vent at half, no hurdles, nobody to patch a blow, drawn when the carts come', st: runPlan(P, policyAlone, false) },
+      { name: 'The old collier', note: 'hurdles to windward, windward vents shut, laggards opened, blows patched at once, each side shut down as it goes blue', st: runPlan(P, policyCollier, true) }
+    ];
+    others.forEach(function (o) { o.t = tally(P, o.st); });
+    var best = others[1].t.value;
+    var share = best > 0 ? you.value / best : 0;
+    var v = $('verdict');
+    v.className = 'verdict ' + (share >= 0.95 ? 'good' : 'warn');
+    var line = share >= 1.02 ? 'Better than the old collier on his own ground: he will want to know how.' :
+      share >= 0.95 ? 'As good a burn as the old collier would have made of it.' :
+      share >= 0.85 ? 'A fair burn, but the wind or the clock had the better of you somewhere.' :
+      'A poor burn: too much ash, too many brands, or both.';
+    v.innerHTML = '<p><b>You drew ' + dozens(you.sacks) + '</b> of charcoal (' + Math.round(you.sacks) + ' sacks), worth <b>' + money(you.value) +
+      '</b> to ' + P.buyer.name + ', with ' + Math.round(you.brandSacks) + ' sacks of brands to burn again and about ' + Math.round(you.ash * 100) +
+      '% of the wood gone to ash.</p><p>' + line + ' He drew ' + money(best) + ' from the same wood and the same weather.</p>';
+
+    var rows = '';
+    for (var i = 0; i < VENTS; i++) {
+      var r = you.per[i], sh = P.share[i];
+      var nb = S.blows.filter(function (b) { return b.i === i; }).length;
+      rows += '<tr><td>' + COMPASS[i] + '</td><td>' + Math.round(r.coal / sh * 100) + '% coal, ' + Math.round(r.brands / sh * 100) + '% brands, ' +
+        Math.round(r.ash / sh * 100) + '% ash' + (nb ? '; blew ' + (nb === 1 ? 'once' : nb === 2 ? 'twice' : nb + ' times') : '') +
+        '</td><td class=n>' + Math.round(P.cords * SACKS_PER_CORD * P.timber.yield * r.coal) + ' sacks</td></tr>';
+    }
+    var cmp = '<tr class=tot><td>You</td><td>drawn at ' + clock(S.t) + '</td><td class=n>' + money(you.value) + '</td></tr>' + others.map(function (o) {
+      return '<tr><td>' + o.name + '</td><td>' + o.note + '; drawn at ' + clock(o.st.t) + ', ' + Math.round(o.t.sacks) + ' sacks, ' +
+        Math.round(o.t.ash * 100) + '% ash</td><td class=n>' + money(o.t.value) + '</td></tr>';
+    }).join('');
+    var rv = $('reveal');
+    rv.style.display = 'block';
+    rv.innerHTML = '<h5>The pitch raked out, side by side</h5><table class=card>' + rows + '</table>' +
+      '<h5>Two other ways with the same pitch</h5><table class=card>' + cmp + '</table>' +
+      '<p>' + P.weather.name.charAt(0).toUpperCase() + P.weather.name.slice(1) + ' in ' + P.wood.name + '. The strip under the clearing now shows the whole burn ' +
+      'until the carts: the wind as bars (taller is stronger), rain as blue dots, night shaded, blows as red marks, and the coal (gold) and ash (red) rising.</p>';
+    $('bAgain').style.display = 'inline-block';
+  }
+
+  /* ---------- drawing ---------- */
+  function ventXY(i) {
+    var a = ventAngle(i);
+    return { x: CX + RX * Math.sin(a), y: CY - RY * Math.cos(a), back: Math.cos(a) > 0.2 };
+  }
+  function daylight(t) {
+    var hh = (START_HOUR + t) % 24;
+    return clamp(Math.sin((hh - 5.5) / 15 * Math.PI) * 1.4, 0, 1);
+  }
+  function mix(a, b, k) {
+    return 'rgb(' + Math.round(a[0] + (b[0] - a[0]) * k) + ',' + Math.round(a[1] + (b[1] - a[1]) * k) + ',' + Math.round(a[2] + (b[2] - a[2]) * k) + ')';
+  }
+
+  function smoke(i, tt) {
+    var v = ventXY(i), h = hourNow();
+    var st = stage(P, S, i);
+    if (S.drawn || st === 'cold') return;
+    var d = draught(P, S, i, h), amt = clamp(d / 0.9, 0.12, 1.5);
+    var col;
+    if (S.blow[i]) col = [70, 62, 58];
+    else if (st === 'drying') col = [236, 236, 228];
+    else if (st === 'charring') { var c = charred(P, S, i); col = [Math.round(214 - c * 90), Math.round(200 - c * 60), Math.round(150 + c * 60)]; }
+    else col = [150, 180, 230];
+    var baseA = st === 'done' && !S.blow[i] ? 0.18 : 0.42;
+    var drift = -Math.sin(P.dir[h]) * P.spd[h];
+    var n = 9;
+    var sy = v.back ? Math.min(v.y, CY - DOME * 0.7) : v.y - 4;
+    for (var k = 0; k < n; k++) {
+      var ph = ((tt * 0.3 + k / n + i * 0.137) % 1);
+      var x = v.x + drift * ph * 150 + Math.sin(tt * 1.3 + k * 2 + i) * 5 * ph;
+      var y = sy - ph * (150 - P.spd[h] * 70);
+      var r = 3 + ph * 15 * (0.5 + amt * 0.5);
+      ctx.fillStyle = 'rgba(' + col[0] + ',' + col[1] + ',' + col[2] + ',' + ((1 - ph) * baseA * Math.min(1, amt)).toFixed(3) + ')';
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  function flame(i, tt) {
+    var v = ventXY(i);
+    var fx = CX + (v.x - CX) * 0.62, fy = CY - (CY - v.y) * 0.62 - DOME * 0.38;
+    var g = ctx.createRadialGradient(fx, fy, 2, fx, fy, 34);
+    g.addColorStop(0, 'rgba(255,170,80,.55)'); g.addColorStop(1, 'rgba(255,120,40,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(fx, fy, 34, 0, Math.PI * 2); ctx.fill();
+    for (var k = 0; k < 4; k++) {
+      var fl = 10 + Math.sin(tt * 11 + k * 1.7) * 4;
+      ctx.fillStyle = k % 2 ? '#ffd36a' : '#ff8a3a';
+      ctx.beginPath(); ctx.moveTo(fx - 6 + k * 4, fy + 2); ctx.lineTo(fx - 3 + k * 4 + Math.sin(tt * 7 + k) * 2, fy - fl); ctx.lineTo(fx + k * 4, fy + 2); ctx.fill();
+    }
+  }
+  function hurdles(back) {
+    if (S.screen == null) return;
+    for (var k = -3; k <= 3; k++) {
+      var a = S.screen + k * 0.24;
+      var isBack = Math.cos(a) > 0;
+      if (isBack !== back) continue;
+      var x = CX + RX * 1.32 * Math.sin(a), y = CY - RY * 1.5 * Math.cos(a);
+      ctx.fillStyle = '#6b5233';
+      ctx.fillRect(x - 9, y - 26, 18, 26);
+      ctx.strokeStyle = 'rgba(30,20,10,.6)'; ctx.lineWidth = 1;
+      for (var l = 0; l < 5; l++) { ctx.beginPath(); ctx.moveTo(x - 9, y - 23 + l * 5); ctx.lineTo(x + 9, y - 21 + l * 5); ctx.stroke(); }
+      ctx.fillStyle = '#3d2c18'; ctx.fillRect(x - 10, y - 29, 2, 31); ctx.fillRect(x + 8, y - 29, 2, 31);
+    }
+  }
+
+  function draw(now) {
+    now = now || now_();
+    var tt = reduce ? 0 : now / 1000;
+    var h = hourNow(), day = daylight(S.t);
+    ctx.clearRect(0, 0, W, H);
+    /* sky */
+    var sky = ctx.createLinearGradient(0, 0, 0, 150);
+    var wet = P.rain[h] > 0 ? 0.5 : 0;
+    sky.addColorStop(0, mix([10, 14, 26], wet ? [62, 72, 86] : [52, 92, 140], day));
+    sky.addColorStop(1, mix([24, 30, 46], wet ? [110, 118, 128] : [170, 200, 220], day));
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, 150);
+    if (day < 0.4) {
+      var sr = rng(P.seed ^ 0x5ca7);
+      ctx.fillStyle = 'rgba(232,237,245,' + (0.7 * (1 - day / 0.4)).toFixed(2) + ')';
+      for (var s = 0; s < 60; s++) ctx.fillRect(sr() * W, sr() * 110, 1.2, 1.2);
+    }
+    /* the coppice round the clearing */
+    trees.forEach(function (tr) {
+      ctx.fillStyle = mix([12, 20, 16], [34 + tr.tone * 14, 58 + tr.tone * 20, 36], day);
+      ctx.beginPath(); ctx.ellipse(tr.x, 150 - tr.h * 0.45, tr.w, tr.h * 0.55, 0, 0, Math.PI * 2); ctx.fill();
+    });
+    /* the pitstead, black from a hundred burns */
+    ctx.fillStyle = mix([14, 14, 12], [44, 42, 32], day); ctx.fillRect(0, 146, W, 160);
+    ctx.fillStyle = mix([8, 8, 8], [26, 24, 20], day);
+    ctx.beginPath(); ctx.ellipse(CX, CY + 4, RX * 1.5, RY * 1.7, 0, 0, Math.PI * 2); ctx.fill();
+    /* the collier's hut */
+    var hx = 70, hy = 236;
+    ctx.fillStyle = mix([20, 18, 14], [74, 62, 42], day);
+    ctx.beginPath(); ctx.moveTo(hx - 36, hy); ctx.lineTo(hx, hy - 66); ctx.lineTo(hx + 36, hy); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = day < 0.3 && !S.drawn && S.t > 0 ? 'rgba(255,190,110,.75)' : '#120e0a';
+    ctx.beginPath(); ctx.moveTo(hx - 9, hy); ctx.lineTo(hx, hy - 24); ctx.lineTo(hx + 9, hy); ctx.closePath(); ctx.fill();
+
+    hurdles(true);
+    for (var i = 0; i < VENTS; i++) if (ventXY(i).back) smoke(i, tt);
+    /* the mound */
+    if (!S.drawn) {
+      var g = ctx.createLinearGradient(0, CY - DOME, 0, CY + RY);
+      g.addColorStop(0, mix([30, 26, 20], [92, 80, 58], day)); g.addColorStop(1, mix([16, 14, 10], [52, 44, 32], day));
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.ellipse(CX, CY, RX, DOME + 6, 0, Math.PI, Math.PI * 2);
+      ctx.ellipse(CX, CY, RX, RY, 0, 0, Math.PI);
+      ctx.fill();
+      var hl = ctx.createRadialGradient(CX - RX * 0.3, CY - DOME * 0.7, 4, CX - RX * 0.3, CY - DOME * 0.7, RX * 1.1);
+      hl.addColorStop(0, 'rgba(255,240,210,' + (0.05 + day * 0.1).toFixed(2) + ')'); hl.addColorStop(1, 'rgba(0,0,0,.25)');
+      ctx.fillStyle = hl;
+      ctx.beginPath();
+      ctx.ellipse(CX, CY, RX, DOME + 6, 0, Math.PI, Math.PI * 2);
+      ctx.ellipse(CX, CY, RX, RY, 0, 0, Math.PI);
+      ctx.fill();
+      var tr2 = rng(P.seed ^ 0x70f);
+      ctx.fillStyle = mix([22, 26, 16], [70, 84, 46], day);
+      for (var q = 0; q < 140; q++) {
+        var ax = (tr2() * 2 - 1), ay = tr2();
+        var px = CX + ax * RX * 0.95, top = CY - Math.sqrt(Math.max(0, 1 - ax * ax)) * (DOME + 4), bot = CY + Math.sqrt(Math.max(0, 1 - ax * ax)) * RY * 0.9;
+        ctx.fillRect(px, top + ay * (bot - top), 3, 2);
+      }
+      if (S.t > 0) { ctx.fillStyle = 'rgba(255,140,60,' + (0.25 + 0.15 * Math.sin(tt * 3)).toFixed(2) + ')'; ctx.beginPath(); ctx.ellipse(CX, CY - DOME - 2, 7, 3, 0, 0, Math.PI * 2); ctx.fill(); }
+    } else {
+      /* drawn: raked out into rows of coal */
+      var tlAll = tally(P, S).per, gl = rng(P.seed ^ 0x9a1);
+      for (var r2 = 0; r2 < VENTS; r2++) {
+        var vv = ventXY(r2), sh = P.share[r2], tl = tlAll[r2];
+        var cx2 = CX + (vv.x - CX) * 0.75, cy2 = CY + (vv.y - CY) * 0.75;
+        ctx.fillStyle = '#2a2a30'; ctx.beginPath(); ctx.ellipse(cx2, cy2, 8 + 24 * tl.coal / sh, 4 + 8 * tl.coal / sh, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(190,200,220,.55)';
+        for (var gq = 0; gq < 14 * tl.coal / sh; gq++) ctx.fillRect(cx2 + (gl() - 0.5) * 36 * tl.coal / sh, cy2 + (gl() - 0.5) * 10, 1.5, 1.5);
+        ctx.fillStyle = '#6b5233'; ctx.beginPath(); ctx.ellipse(cx2 + 18, cy2 + 5, 12 * tl.brands / sh + 1, 5 * tl.brands / sh + 1, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(200,200,196,.5)'; ctx.beginPath(); ctx.ellipse(cx2 - 18, cy2 + 4, 14 * tl.ash / sh + 1, 5 * tl.ash / sh + 1, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#e8edf5'; ctx.font = '600 11px ui-monospace, Menlo, monospace';
+        ctx.textAlign = 'center'; ctx.fillText(COMPASS[r2] + ' ' + Math.round(tl.coal / sh * 100) + '%', cx2, cy2 - 14); ctx.textAlign = 'left';
+      }
+    }
+    /* vents */
+    for (var j = 0; j < VENTS; j++) {
+      var p = ventXY(j);
+      if (!S.drawn) {
+        ctx.fillStyle = S.vent[j] === 0 ? '#3a3024' : (S.vent[j] === 1 ? '#120c08' : '#000');
+        ctx.beginPath(); ctx.ellipse(p.x, p.y, 4 + S.vent[j] * 3, 3 + S.vent[j], 0, 0, Math.PI * 2); ctx.fill();
+        if (S.vent[j] > 0 && S.t > 0 && stage(P, S, j) !== 'cold') {
+          ctx.fillStyle = 'rgba(255,120,40,' + (0.2 + 0.25 * S.vent[j] / 2).toFixed(2) + ')';
+          ctx.beginPath(); ctx.ellipse(p.x, p.y, 2 + S.vent[j], 1.5, 0, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      if (hover && hover.v === j) { ctx.strokeStyle = '#64f0c8'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(p.x, p.y, 14, 9, 0, 0, Math.PI * 2); ctx.stroke(); }
+      if (!S.drawn) {
+        ctx.fillStyle = 'rgba(7,9,13,.6)'; ctx.fillRect(p.x - 11, p.y + 7, 22, 14);
+        ctx.fillStyle = '#b4bfd0'; ctx.font = '600 10px ui-monospace, Menlo, monospace';
+        ctx.fillText(String(j + 1), p.x - 3, p.y + 18);
+      }
+    }
+    for (var f = 0; f < VENTS; f++) if (S.blow[f] && !S.drawn) flame(f, tt);
+    for (var m = 0; m < VENTS; m++) if (!ventXY(m).back) smoke(m, tt);
+    hurdles(false);
+    /* rain */
+    if (P.rain[h] > 0 && !S.drawn) {
+      ctx.strokeStyle = 'rgba(170,200,230,' + (0.2 + P.rain[h] * 0.3).toFixed(2) + ')'; ctx.lineWidth = 1;
+      var lean = -Math.sin(P.dir[h]) * P.spd[h] * 6;
+      for (var dd = 0; dd < 70; dd++) {
+        var rx = (dd * 53 + tt * 60) % W, ry = (dd * 37 + tt * 260) % 300;
+        ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx + lean, ry + 10); ctx.stroke();
+      }
+    }
+    /* the clock and the wind */
+    ctx.fillStyle = 'rgba(7,9,13,.62)'; ctx.fillRect(10, 10, 150, 26);
+    ctx.fillStyle = '#e8edf5'; ctx.font = '600 12px ui-monospace, Menlo, monospace';
+    ctx.fillText(S.t === 0 ? 'Day 1, 8 am · unlit' : clock(S.t), 18, 27);
+    var wx = 596, wy = 48;
+    ctx.fillStyle = 'rgba(7,9,13,.62)'; ctx.beginPath(); ctx.arc(wx, wy, 32, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(wx, wy, 26, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = '#8b97ab'; ctx.font = '600 9px ui-monospace, Menlo, monospace'; ctx.fillText('N', wx - 3, wy - 17);
+    var to = P.dir[h] + Math.PI, len = 6 + P.spd[h] * 18;
+    var ax2 = Math.sin(to), ay2 = -Math.cos(to) * 0.6;
+    ctx.strokeStyle = '#7aa2ff'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(wx - ax2 * len, wy - ay2 * len); ctx.lineTo(wx + ax2 * len, wy + ay2 * len); ctx.stroke();
+    ctx.fillStyle = '#7aa2ff'; ctx.beginPath(); ctx.arc(wx + ax2 * len, wy + ay2 * len, 3, 0, Math.PI * 2); ctx.fill();
+    if (S.screen != null) { ctx.fillStyle = '#c49a5a'; var sa = S.screen; ctx.fillRect(wx + Math.sin(sa) * 26 - 3, wy - Math.cos(sa) * 26 * 0.6 - 3, 6, 6); }
+
+    /* the strip: the whole burn, up to the carts */
+    var top = 312, x0 = 40, x1 = W - 16, span = P.carts, hw = (x1 - x0) / span;
+    ctx.fillStyle = '#0b0f16'; ctx.fillRect(0, 306, W, H - 306);
+    var shown = S.drawn ? span : Math.min(span, S.t);
+    for (var hh = 0; hh < span; hh++) {
+      var X = x0 + hh * hw;
+      if (isNight(hh + 0.5)) { ctx.fillStyle = 'rgba(122,162,255,.06)'; ctx.fillRect(X, top, hw + 0.5, 112); }
+      if (hh < shown) {
+        var bh = P.spd[hh] * 46;
+        ctx.fillStyle = P.spd[hh] > 0.6 ? 'rgba(255,178,122,.75)' : 'rgba(139,151,171,.55)';
+        ctx.fillRect(X + 0.5, top + 50 - bh, Math.max(1, hw - 1), bh);
+        if (P.rain[hh]) { ctx.fillStyle = 'rgba(122,162,255,.85)'; ctx.fillRect(X + hw / 2 - 1, top + 56, 2, 2); }
+      }
+      if ((START_HOUR + hh) % 24 === 0) { ctx.fillStyle = '#8b97ab'; ctx.font = '10px ui-monospace, Menlo, monospace'; ctx.fillText('Day ' + ((START_HOUR + hh) / 24 + 1), X + 3, top + 136); }
+    }
+    if (hover && hover.h != null) { ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(x0 + hover.h * hw, top, hw, 112); }
+    /* coal and ash */
+    function line(key, col) {
+      ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath();
+      for (var k = 0; k < S.hist.length && k <= span; k++) {
+        var yv = top + 112 - S.hist[k][key] * 50;
+        if (k === 0) ctx.moveTo(x0, yv); else ctx.lineTo(x0 + k * hw, yv);
+      }
+      ctx.stroke();
+    }
+    line('c', '#f2d36b'); line('a', '#ff8a7a');
+    S.blows.forEach(function (b) {
+      var X = x0 + b.t * hw;
+      ctx.fillStyle = '#ff6a5a'; ctx.beginPath(); ctx.moveTo(X, top + 2); ctx.lineTo(X - 4, top - 4); ctx.lineTo(X + 4, top - 4); ctx.fill();
+    });
+    if (!S.drawn && S.t > 0) { ctx.fillStyle = '#64f0c8'; ctx.fillRect(x0 + S.t * hw - 1, top, 2, 112); }
+    ctx.fillStyle = '#f2d36b'; ctx.fillRect(x1 - 4, top, 4, 112);
+    ctx.fillStyle = '#8b97ab'; ctx.font = '10px ui-monospace, Menlo, monospace';
+    ctx.fillText('wind', 4, top + 30); ctx.fillText('coal', 4, top + 92);
+    ctx.textAlign = 'right'; ctx.fillText('carts', x1 - 8, top + 136); ctx.textAlign = 'left';
+  }
+
+  function loop(now) {
+    if (running && !S.drawn) {
+      var dt = Math.min(0.25, (now - lastNow) / 1000);
+      advance(dt * (fast ? FAST : SLOW));
+      if (now - lastHud > 200) { refresh(); lastHud = now; }
+    }
+    lastNow = now;
+    draw(now);
+    requestAnimationFrame(loop);
+  }
+
+  /* ---------- pointing ---------- */
+  function point(e) {
+    var r = cv.getBoundingClientRect();
+    var x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H;
+    hover = null;
+    var out = '—';
+    if (y < 300 && !S.drawn) {
+      var best = -1, bd = 26;
+      for (var i = 0; i < VENTS; i++) {
+        var p = ventXY(i), dd = Math.sqrt((x - p.x) * (x - p.x) + (y - p.y) * (y - p.y) * 2);
+        if (dd < bd) { bd = dd; best = i; }
+      }
+      if (best >= 0) {
+        hover = { v: best };
+        out = 'The ' + COMPASS_LONG[best] + ' vent (' + (best + 1) + '), ' + VENT_WORD[S.vent[best]] + '. ' + smokeLong(best);
+      }
+    }
+    if (y > 306) {
+      var hw = (W - 56) / P.carts, hh = Math.floor((x - 40) / hw);
+      if (hh >= 0 && hh < P.carts) {
+        hover = { h: hh };
+        var known = S.drawn || hh < S.t;
+        out = clock(hh) + ': ' + (known ? 'wind ' + windWord(P.spd[hh]) + (P.spd[hh] > 0.2 ? ' from the ' + COMPASS_LONG[compassOf(P.dir[hh])] : '') + (P.rain[hh] ? ', with rain' : '') +
+          (S.hist[hh] ? '; ' + Math.round(S.hist[hh].c * 100) + '% charred, ' + Math.round(S.hist[hh].a * 100) + '% ash' : '') : 'still to come') + '.';
+      }
+    }
+    $('cellOut').textContent = out;
+  }
+  cv.addEventListener('pointermove', point);
+  cv.addEventListener('pointerleave', function () { hover = null; $('cellOut').textContent = '—'; });
+  cv.addEventListener('click', function (e) {
+    point(e);
+    if (hover && hover.v != null) ventClick(hover.v);
+  });
+
+  $('bRun').addEventListener('click', toggleRun);
+  $('bFast').addEventListener('click', function () { fast = !fast; refresh(); });
+  $('bScreen').addEventListener('click', function () {
+    if (S.drawn || S.t === 0) return;
+    S.screen = P.dir[hourNow()];
+    say('You carry the hurdles round and stake them on the ' + COMPASS_LONG[compassOf(S.screen)] + ' side of the pitch.');
+    refresh();
+  });
+  $('bDraw').addEventListener('click', function () {
+    if (S.drawn || S.t < 12) return;
+    say('You pull the cover off a side at a time and rake the coal out to cool, with the water butt at your elbow.');
+    drawPitch();
+  });
+  $('bAgain').addEventListener('click', newGame);
+  $('btnDayPrev').addEventListener('click', function () { offset--; newGame(); });
+  $('btnDayNext').addEventListener('click', function () { offset++; newGame(); });
+  $('btnDayToday').addEventListener('click', function () { offset = 0; newGame(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.target && /input|textarea|select|button/i.test(e.target.tagName) && (e.key === ' ' || e.key === 'Enter')) return;
+    if (e.target && /input|textarea|select/i.test(e.target.tagName)) return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    var n = parseInt(e.key, 10);
+    if (n >= 1 && n <= VENTS) ventClick(n - 1);
+    else if (e.key === ' ') { e.preventDefault(); toggleRun(); }
+    else if (e.key === 'h' || e.key === 'H') $('bScreen').click();
+    else if (e.key === 'f' || e.key === 'F') $('bFast').click();
+    else if (e.key === 'd' || e.key === 'D') $('bDraw').click();
+  });
+
+  newGame();
+  lastNow = now_();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
