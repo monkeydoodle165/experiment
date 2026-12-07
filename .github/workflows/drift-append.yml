@@ -1,0 +1,27 @@
+name: Append a front-page change to app.js
+on:
+  push:
+    branches: [main]
+    paths: ['.drift/append.js']
+permissions:
+  contents: write
+jobs:
+  append:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Append .drift/append.js to app.js
+        run: |
+          set -e
+          test -s .drift/append.js
+          if grep -q 'Change 79: the Hedge' app.js; then
+            echo "Already appended"
+          else
+            cat .drift/append.js >> app.js
+          fi
+          git rm -q .drift/append.js
+          git config user.name "monkeydoodle165"
+          git config user.email "monkeydoodle165@users.noreply.github.com"
+          git add app.js
+          git commit -m "Daily change: announce The Hedge on the front page as Change 79" -m "Adds the Change 79 block to app.js, the same way the previous rooms were announced: a Hedge nav link, 'Lay the hedge' as the primary call to action, the first Rooms card, the seed afterword moved on to seventy-nine rooms, and the log entry for the room added in the previous commit (hedge.html and hedge.js)."
+          git push
