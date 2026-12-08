@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Plough — Drift</title>
+<meta name="description" content="From Plough Monday to Candlemas: eighteen working days to turn a field of stubble so the frost can get into it. The day's number picks the parish and its soil, the team, the field and the winter; plough shallow, fair or deep, rest the team, or take the share to the smith.">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23121826'/%3E%3Cpath d='M3 24h26' stroke='%235a4030' stroke-width='6'/%3E%3Cpath d='M6 21v6M11 21v6M16 21v6M21 21v6M26 21v6' stroke='%23000' stroke-opacity='.35' stroke-width='1.4'/%3E%3Cpath d='M7 8l9 11h5l-2-4' fill='none' stroke='%23c9c2b4' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M16 19l4 2' stroke='%23e6dccb' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>  /* the nav has outgrown one line */
+  .nav-inner{height:auto;min-height:56px;padding:9px 0}
+  .nav-links{flex-wrap:wrap;justify-content:flex-end}
+
+  .plaque{border:1px solid var(--line);border-radius:16px;padding:26px 28px;margin-bottom:22px;
+    background:linear-gradient(160deg,rgba(155,227,122,.1),rgba(100,240,200,.04))}
+  .plaque h3{margin:0 0 6px;font-size:1.4rem;letter-spacing:-.01em;font-family:Georgia,"Times New Roman",serif}
+  .plaque .who{margin:0 0 8px;font:600 11px/1.3 ui-monospace,Menlo,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--accent2)}
+  .plaque p{margin:14px 0 0;color:var(--dim);font-size:.95rem}
+  .plaque b{color:var(--ink);font-weight:650}
+  .plaque .book{border-left:2px solid rgba(155,227,122,.5);padding-left:14px;font-family:Georgia,"Times New Roman",serif;font-style:italic}
+  .stage{border:1px solid var(--line);border-radius:16px;padding:16px 18px;background:rgba(11,15,22,.5);margin-top:18px}
+  .stage h5{margin:16px 0 8px;font:600 .68rem ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  .stage h5:first-child{margin-top:0}
+  .hud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(14,19,27,.7);margin-top:12px}
+  .hud div{min-width:0}
+  .hud span{display:block;font:600 .6rem ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  .hud b{display:block;font:600 .86rem ui-monospace,Menlo,monospace;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hud div.alarm b{color:#ffb27a}
+  .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+  .acts .btn{padding:8px 14px;font-size:.82rem}
+  .acts .btn[disabled]{opacity:.35;cursor:not-allowed;transform:none}
+  .acts .btn.act{flex:1 1 130px}
+  .acts .btn.plot{flex:1 1 200px;text-align:left;line-height:1.25}
+  .acts .btn.plot small{display:block;font-weight:500;opacity:.8;font-size:.74rem;margin-top:2px}
+  .acts .btn[aria-pressed="true"]{border-color:#9be37a;color:#9be37a}
+  .keys{margin:10px 0 0;font-size:.8rem;color:var(--dim)}
+  .msg{margin:12px 0 0;padding:12px 16px;border-radius:12px;border:1px solid var(--line);background:rgba(11,15,22,.6);font-size:.92rem;color:var(--dim)}
+  .msg:empty{display:none}
+  .msg b{color:var(--ink)}
+  .verdict{margin:18px 0 0;padding:14px 18px;border-radius:14px;border:1px solid var(--line);font-size:.94rem;color:var(--dim)}
+  .verdict:empty{display:none}
+  .verdict p{margin:0 0 8px}
+  .verdict b{color:var(--ink)}
+  .verdict.good{border-color:rgba(100,240,200,.45);background:rgba(100,240,200,.06)}
+  .verdict.warn{border-color:rgba(255,206,106,.45);background:rgba(255,206,106,.06)}
+  #reveal p{color:var(--dim);font-size:.92rem;margin:10px 0 0}
+  .card{width:100%;border-collapse:collapse;margin-top:8px;font-size:.88rem}
+  .card td{padding:7px 8px;border-top:1px solid var(--line);color:var(--dim);vertical-align:top}
+  .card td.n{font:600 .86rem ui-monospace,Menlo,monospace;color:var(--ink);white-space:nowrap;text-align:right}
+  .card tr.tot td{color:var(--ink);font-weight:650}
+  .daybar{font-size:.9rem;color:var(--dim)}
+  .cellout{margin:8px 0 0;font:600 .78rem ui-monospace,Menlo,monospace;color:var(--dim)}
+  .plan{margin:12px 0 0;padding:10px 14px;border:1px solid rgba(155,227,122,.3);border-radius:12px;background:rgba(155,227,122,.05);font-size:.86rem;color:var(--dim)}
+  .plan b{color:#9be37a;font-weight:600}
+  .plan i{color:#f2d36b;font-style:normal}
+  #field{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px;background:#0b0f16;touch-action:manipulation;cursor:pointer}
+
+  @media (max-width:760px){
+    .hud{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @media (max-width:640px){
+    .nav{position:static}
+    .wrap{padding:0 16px}
+    .plaque{padding:20px 18px}
+    .stage{padding:14px 12px}
+  }
+</style>
+</head>
+<body class="plain">
+
+<nav class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="./"><span class="dot"></span>Drift</a>
+    <div class="nav-links">
+      <a href="./">Home</a>
+      <a href="garden.html">Garden</a>
+      <a href="chimes.html">Chimes</a>
+      <a href="lattice.html">Lattice</a>
+      <a href="almanac.html">Almanac</a>
+      <a href="observatory.html">Observatory</a>
+      <a href="atlas.html">Atlas</a>
+      <a href="menagerie.html">Menagerie</a>
+      <a href="orrery.html">Orrery</a>
+      <a href="codex.html">Codex</a>
+      <a href="chronicle.html">Chronicle</a>
+      <a href="folly.html">Folly</a>
+      <a href="engine.html">Engine</a>
+      <a href="loom.html">Loom</a>
+      <a href="exchange.html">Exchange</a>
+      <a href="gambit.html">Gambit</a>
+      <a href="warren.html">Warren</a>
+      <a href="inquest.html">Inquest</a>
+      <a href="span.html">Span</a>
+      <a href="junction.html">Junction</a>
+      <a href="bureau.html">Bureau</a>
+      <a href="foundry.html">Foundry</a>
+      <a href="kiln.html">Kiln</a>
+      <a href="lens.html">Lens</a>
+      <a href="tide.html">Tide</a>
+      <a href="belfry.html">Belfry</a>
+      <a href="apiary.html">Apiary</a>
+      <a href="lights.html">Lights</a>
+      <a href="trench.html">Trench</a>
+      <a href="gnomon.html">Gnomon</a>
+      <a href="heartwood.html">Heartwood</a>
+      <a href="benchmark.html">Benchmark</a>
+      <a href="herbarium.html">Herbarium</a>
+      <a href="seismograph.html">Seismograph</a>
+      <a href="glass.html">Glass</a>
+      <a href="cloister.html">Cloister</a>
+      <a href="assay.html">Assay</a>
+      <a href="pump.html">Pump</a>
+      <a href="pyx.html">Pyx</a>
+      <a href="ballot.html">Ballot</a>
+      <a href="mere.html">Mere</a>
+      <a href="hold.html">Hold</a>
+      <a href="wire.html">Wire</a>
+      <a href="press.html">Press</a>
+      <a href="vat.html">Vat</a>
+      <a href="lock.html">Lock</a>
+      <a href="spinet.html">Spinet</a>
+      <a href="gauge.html">Gauge</a>
+      <a href="ledger.html">Ledger</a>
+      <a href="regulator.html">Regulator</a>
+      <a href="sounding.html">Sounding</a>
+      <a href="fireworks.html">Fireworks</a>
+      <a href="aerostat.html">Aerostat</a>
+      <a href="mill.html">Mill</a>
+      <a href="trial.html">Trial</a>
+      <a href="plate.html">Plate</a>
+      <a href="forge.html">Forge</a>
+      <a href="bakehouse.html">Bakehouse</a>
+      <a href="ropewalk.html">Ropewalk</a>
+      <a href="hayfield.html">Hayfield</a>
+      <a href="dairy.html">Dairy</a>
+      <a href="saltpan.html">Saltpan</a>
+      <a href="chandlery.html">Chandlery</a>
+      <a href="maltings.html">Maltings</a>
+      <a href="ferry.html">Ferry</a>
+      <a href="tollgate.html">Tollgate</a>
+      <a href="lamplighter.html">Lamplighter</a>
+      <a href="firebreak.html">Firebreak</a>
+      <a href="icehouse.html">Icehouse</a>
+      <a href="meadow.html">Meadow</a>
+      <a href="decoy.html">Decoy</a>
+      <a href="lambing.html">Lambing</a>
+      <a href="sheepwash.html">Sheepwash</a>
+      <a href="hopgarden.html">Hop Garden</a>
+      <a href="cidermill.html">Cider Mill</a>
+      <a href="threshing.html">Threshing</a>
+      <a href="sowing.html">Sowing</a>
+      <a href="charcoal.html">Charcoal</a>
+      <a href="hedge.html">Hedge</a>
+      <a href="plough.html" class="on">Plough</a>
+    </div>
+  </div>
+</nav>
+
+<header class="page-head">
+  <div class="wrap">
+    <p class="kicker">page eighty</p>
+    <h1>The Plough</h1>
+    <p class="lede">
+      The Hedge was laid in the dead of winter. This room starts the week after Twelfth Night, on Plough Monday, when
+      the ploughboys have dragged a plough round the village for pennies and now the real work begins. A field of last
+      year&rsquo;s wheat stubble has to be turned before Candlemas, so that every frost between now and spring can get into
+      the furrow slices and crumble them for the barley. You have eighteen working days, one team and one share. Plough
+      clay wet and it comes off the mouldboard in shining slices that set like brick; wait for it to dry and the frost may
+      shut the ground for a week; drive the team every day and by the third week they are walking crooked.
+    </p>
+  </div>
+</header>
+
+<main>
+
+  <section class="panel">
+    <div class="wrap">
+      <div class="plaque">
+        <p class="who" id="rWho">—</p>
+        <h3 id="rName">—</h3>
+        <p id="rBlurb">—</p>
+        <p class="book" id="rBook">—</p>
+      </div>
+
+      <div class="stage">
+        <canvas id="field" width="640" height="420" aria-label="The field from above, split into lands of an acre each. Stubble is pale gold; ploughed ground is brown with furrow lines, greyed where it was ploughed too wet, and speckled pale where frost has worked on it. The team is drawn where the ploughing has reached. Underneath, a calendar of the eighteen working days from Plough Monday to Candlemas: a coloured bar for each day's weather once it has come, and a letter for what you did: S, F or D for ploughing shallow, fair or deep, a dash for a rest and a hammer for the smith."></canvas>
+        <p class="cellout" id="cellOut">—</p>
+        <div class="hud" aria-live="off">
+          <div><span>Today</span><b id="hWhen">—</b></div>
+          <div id="hSkyBox"><span>Weather · ground</span><b id="hSky">—</b></div>
+          <div id="hTeamBox"><span>Team</span><b id="hTeam">—</b></div>
+          <div id="hShareBox"><span>Share</span><b id="hShare">—</b></div>
+        </div>
+        <p class="plan" id="plan" aria-live="polite">—</p>
+        <h5 style="margin-top:14px">Plough</h5>
+        <div class="acts">
+          <button class="btn ghost plot" type="button" id="bShallow">Plough shallow, four inches<small>—</small></button>
+          <button class="btn ghost plot" type="button" id="bFair">Plough a fair depth, six inches<small>—</small></button>
+          <button class="btn ghost plot" type="button" id="bDeep">Plough deep, eight inches<small>—</small></button>
+        </div>
+        <h5 style="margin-top:14px">Or</h5>
+        <div class="acts">
+          <button class="btn ghost plot" type="button" id="bRest">Rest the team<small>—</small></button>
+          <button class="btn ghost plot" type="button" id="bSmith">Take the share to the smith<small>—</small></button>
+        </div>
+        <p class="keys">Each button is a whole working day. You see the morning&rsquo;s weather and the state of the ground before you choose, never tomorrow&rsquo;s. Clay is fit to plough only in a narrow band between sticky and cloddy; sand almost always is. <b>Deep</b> ploughing helps clay and loam, is slow and hard on the team, and on thin chalk turns up raw chalk and flints. <b>Shallow</b> is quick and easy. A tired team goes slower and draws a crooked furrow, and a blunt share slows you and tears the slice. Every hard frost after a land is turned helps it, on clay most of all. Keys: <code>1</code> shallow, <code>2</code> fair, <code>3</code> deep, <code>R</code> rest, <code>S</code> smith.</p>
+      </div>
+      <div class="msg" id="msg" aria-live="polite"></div>
+
+      <div class="verdict" id="verdict" aria-live="polite"></div>
+      <div class="stage" id="reveal" style="display:none"></div>
+
+      <div class="controls" style="margin-top:18px">
+        <button class="btn small ghost" type="button" id="bAgain" style="display:none">Plough the same field again</button>
+      </div>
+
+      <div class="rack">
+        <div class="rack-row">
+          <span class="rack-label">Day</span>
+          <div class="controls">
+            <button class="btn small ghost" id="btnDayPrev" type="button">← Yesterday’s</button>
+            <button class="btn small ghost" id="btnDayToday" type="button">Today’s</button>
+            <button class="btn small ghost" id="btnDayNext" type="button">Tomorrow’s →</button>
+          </div>
+          <span class="daybar" id="dayOut">—</span>
+        </div>
+      </div>
+      <p class="hint canvas-hint">Every day is a different field and a different January: Essex or Nottinghamshire clay behind three horses at length, Sussex clay behind four slow oxen, Norfolk sand that ploughs in any weather, Wiltshire chalk that eats a share in two days. Some winters are open and wet and hardly freeze; some shut the ground for a fortnight and then give it all back as frost-mould.</p>
+    </div>
+  </section>
+
+  <section class="panel alt">
+    <div class="wrap">
+      <h2>What is real here and what is not</h2>
+      <p class="sub">
+        Plough Monday, Candlemas, winter ploughing for the frost, the soils and their counties, the ploughs, horse and
+        ox teams, and the smith laying a new edge on the share are all real. The field, the ground, the weather and the
+        crop are the day&rsquo;s number.
+      </p>
+      <ol class="steps">
+        <li>
+          <span class="step-n">01</span>
+          <h3>Plough Monday</h3>
+          <p>The first Monday after Twelfth Day was the end of the Christmas holiday for farm men. In many counties, the
+             East Midlands and East Anglia above all, the ploughboys dragged a decorated plough round the parish asking
+             for money, sometimes with a play, and threatened to plough up the doorstep of anyone who would not pay. Then
+             the ploughing began in earnest.</p>
+        </li>
+        <li>
+          <span class="step-n">02</span>
+          <h3>Frost-mould</h3>
+          <p>Stubble turned in early winter and left in the rough furrow is broken down by frost: water in the clods
+             freezes, swells and shatters them, and by spring the slices crumble at a touch. It matters most on heavy
+             land, where a spring-ploughed field can stay cloddy all season.</p>
+        </li>
+        <li>
+          <span class="step-n">03</span>
+          <h3>An acre a day</h3>
+          <p>An acre a day was the old rule for a team and a ploughman, walking something like eleven miles behind them
+             to do it. Light land and a good pair went faster; heavy clay wanted three or four horses, or oxen, and went
+             slower. The share, the cutting point, wore away on flinty ground and went back to the smith to be laid with
+             new steel.</p>
+        </li>
+        <li>
+          <span class="step-n">04</span>
+          <h3>What the page simplifies</h3>
+          <p>One field, lands of an acre ploughed one after another, three depths, one number each for the ground&rsquo;s
+             wetness, the team&rsquo;s weariness and the share&rsquo;s edge, and a crop worked out from the depth, the
+             tilth and the frosts. There is no setting out, no gathering and casting, no headlands, no ridge and furrow,
+             no sowing and no summer, and every rate and yield is a sensible guess, not any farm&rsquo;s book.</p>
+        </li>
+      </ol>
+
+      <p class="sub afterword">
+        Eighty rooms, and one number doing all the work. Today it chooses the soil under the stubble, the team in the
+        stable, and which mornings the ground is iron.
+      </p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Static HTML, CSS and JavaScript. No trackers, no cookies, nothing stored.</p>
+    <p class="dim"><a href="./">Back to the front page</a></p>
+  </div>
+</footer>
+
+<script src="plough.js"></script>
+</body>
+</html>
