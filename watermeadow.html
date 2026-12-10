@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<title>The Water Meadow — Drift</title>
+<meta name='description' content='Christmas to the first week of March in a chalk-stream water meadow: ten weeks to keep a thin sheet of moving water over the grass so the ewes have an early bite. Open and shut the hatches on six beds, mind the river and the frost, and never let the water stand.'>
+<link rel='stylesheet' href='style.css'>
+<link rel='icon' href='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%23121826%22/%3E%3Cpath d=%22M2 7h28%22 stroke=%22%234a86c8%22 stroke-width=%225%22/%3E%3Cpath d=%22M4 13h24M4 19h24M4 25h24%22 stroke=%22%237fbf6a%22 stroke-width=%224%22/%3E%3Cpath d=%22M4 13h24M4 19h24%22 stroke=%22%239fd0ff%22 stroke-opacity=%22.7%22 stroke-width=%221.4%22/%3E%3Cpath d=%22M7 4v6%22 stroke=%22%23c9c2b4%22 stroke-width=%222%22/%3E%3C/svg%3E'>
+<style>
+  .nav-inner{height:auto;min-height:56px;padding:9px 0}
+  .nav-links{flex-wrap:wrap;justify-content:flex-end}
+
+  .plaque{border:1px solid var(--line);border-radius:16px;padding:26px 28px;margin-bottom:22px;
+    background:linear-gradient(160deg,rgba(110,180,240,.1),rgba(155,227,122,.05))}
+  .plaque h3{margin:0 0 6px;font-size:1.4rem;letter-spacing:-.01em;font-family:Georgia,serif}
+  .plaque .who{margin:0 0 8px;font:600 11px/1.3 ui-monospace,Menlo,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--accent2)}
+  .plaque p{margin:14px 0 0;color:var(--dim);font-size:.95rem}
+  .plaque b{color:var(--ink);font-weight:650}
+  .plaque .book{border-left:2px solid rgba(110,180,240,.5);padding-left:14px;font-family:Georgia,serif;font-style:italic}
+  .stage{border:1px solid var(--line);border-radius:16px;padding:16px 18px;background:rgba(11,15,22,.5);margin-top:18px}
+  .stage h5{margin:16px 0 8px;font:600 .68rem ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  .stage h5:first-child{margin-top:0}
+  .hud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(14,19,27,.7);margin-top:12px}
+  .hud div{min-width:0}
+  .hud span{display:block;font:600 .6rem ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  .hud b{display:block;font:600 .86rem ui-monospace,Menlo,monospace;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hud div.alarm b{color:#ffb27a}
+  .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+  .acts .btn{padding:8px 14px;font-size:.82rem}
+  .acts .btn[disabled]{opacity:.35;cursor:not-allowed;transform:none}
+  .acts .btn.hatch{flex:1 1 92px;text-align:left;line-height:1.25}
+  .acts .btn.plot{flex:1 1 220px;text-align:left;line-height:1.25}
+  .acts .btn small{display:block;font-weight:500;opacity:.8;font-size:.74rem;margin-top:2px}
+  .acts .btn[aria-pressed=true]{border-color:#7fc4ff;color:#7fc4ff;background:rgba(127,196,255,.08)}
+  .keys{margin:10px 0 0;font-size:.8rem;color:var(--dim)}
+  .msg{margin:12px 0 0;padding:12px 16px;border-radius:12px;border:1px solid var(--line);background:rgba(11,15,22,.6);font-size:.92rem;color:var(--dim)}
+  .msg:empty{display:none}
+  .msg b{color:var(--ink)}
+  .verdict{margin:18px 0 0;padding:14px 18px;border-radius:14px;border:1px solid var(--line);font-size:.94rem;color:var(--dim)}
+  .verdict:empty{display:none}
+  .verdict p{margin:0 0 8px}
+  .verdict b{color:var(--ink)}
+  .verdict.good{border-color:rgba(100,240,200,.45);background:rgba(100,240,200,.06)}
+  .verdict.warn{border-color:rgba(255,206,106,.45);background:rgba(255,206,106,.06)}
+  #reveal p{color:var(--dim);font-size:.92rem;margin:10px 0 0}
+  .card{width:100%;border-collapse:collapse;margin-top:8px;font-size:.88rem}
+  .card td,.card th{padding:7px 8px;border-top:1px solid var(--line);color:var(--dim);vertical-align:top;text-align:left;font-weight:500}
+  .card th{font:600 .62rem ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase}
+  .card td.n{font:600 .86rem ui-monospace,Menlo,monospace;color:var(--ink);white-space:nowrap;text-align:right}
+  .card tr.tot td{color:var(--ink);font-weight:650}
+  .daybar{font-size:.9rem;color:var(--dim)}
+  .cellout{margin:8px 0 0;font:600 .78rem ui-monospace,Menlo,monospace;color:var(--dim)}
+  .plan{margin:12px 0 0;padding:10px 14px;border:1px solid rgba(127,196,255,.3);border-radius:12px;background:rgba(127,196,255,.05);font-size:.86rem;color:var(--dim)}
+  .plan b{color:#7fc4ff;font-weight:600}
+  .plan i{color:#f2d36b;font-style:normal}
+  #mead{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px;background:#0b0f16;touch-action:manipulation;cursor:pointer}
+
+  @media (max-width:760px){
+    .hud{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @media (max-width:640px){
+    .nav{position:static}
+    .wrap{padding:0 16px}
+    .plaque{padding:20px 18px}
+    .stage{padding:14px 12px}
+  }
+</style>
+</head>
+<body class='plain'>
+
+<nav class='nav'>
+  <div class='wrap nav-inner'>
+    <a class='brand' href='./'><span class='dot'></span>Drift</a>
+    <div class='nav-links'>
+      <a href='./'>Home</a>
+      <a href='garden.html'>Garden</a>
+      <a href='chimes.html'>Chimes</a>
+      <a href='lattice.html'>Lattice</a>
+      <a href='almanac.html'>Almanac</a>
+      <a href='observatory.html'>Observatory</a>
+      <a href='atlas.html'>Atlas</a>
+      <a href='menagerie.html'>Menagerie</a>
+      <a href='orrery.html'>Orrery</a>
+      <a href='codex.html'>Codex</a>
+      <a href='chronicle.html'>Chronicle</a>
+      <a href='folly.html'>Folly</a>
+      <a href='engine.html'>Engine</a>
+      <a href='loom.html'>Loom</a>
+      <a href='exchange.html'>Exchange</a>
+      <a href='gambit.html'>Gambit</a>
+      <a href='warren.html'>Warren</a>
+      <a href='inquest.html'>Inquest</a>
+      <a href='span.html'>Span</a>
+      <a href='junction.html'>Junction</a>
+      <a href='bureau.html'>Bureau</a>
+      <a href='foundry.html'>Foundry</a>
+      <a href='kiln.html'>Kiln</a>
+      <a href='lens.html'>Lens</a>
+      <a href='tide.html'>Tide</a>
+      <a href='belfry.html'>Belfry</a>
+      <a href='apiary.html'>Apiary</a>
+      <a href='lights.html'>Lights</a>
+      <a href='trench.html'>Trench</a>
+      <a href='gnomon.html'>Gnomon</a>
+      <a href='heartwood.html'>Heartwood</a>
+      <a href='benchmark.html'>Benchmark</a>
+      <a href='herbarium.html'>Herbarium</a>
+      <a href='seismograph.html'>Seismograph</a>
+      <a href='glass.html'>Glass</a>
+      <a href='cloister.html'>Cloister</a>
+      <a href='assay.html'>Assay</a>
+      <a href='pump.html'>Pump</a>
+      <a href='pyx.html'>Pyx</a>
+      <a href='ballot.html'>Ballot</a>
+      <a href='mere.html'>Mere</a>
+      <a href='hold.html'>Hold</a>
+      <a href='wire.html'>Wire</a>
+      <a href='press.html'>Press</a>
+      <a href='vat.html'>Vat</a>
+      <a href='lock.html'>Lock</a>
+      <a href='spinet.html'>Spinet</a>
+      <a href='gauge.html'>Gauge</a>
+      <a href='ledger.html'>Ledger</a>
+      <a href='regulator.html'>Regulator</a>
+      <a href='sounding.html'>Sounding</a>
+      <a href='fireworks.html'>Fireworks</a>
+      <a href='aerostat.html'>Aerostat</a>
+      <a href='mill.html'>Mill</a>
+      <a href='trial.html'>Trial</a>
+      <a href='plate.html'>Plate</a>
+      <a href='forge.html'>Forge</a>
+      <a href='bakehouse.html'>Bakehouse</a>
+      <a href='ropewalk.html'>Ropewalk</a>
+      <a href='hayfield.html'>Hayfield</a>
+      <a href='dairy.html'>Dairy</a>
+      <a href='saltpan.html'>Saltpan</a>
+      <a href='chandlery.html'>Chandlery</a>
+      <a href='maltings.html'>Maltings</a>
+      <a href='ferry.html'>Ferry</a>
+      <a href='tollgate.html'>Tollgate</a>
+      <a href='lamplighter.html'>Lamplighter</a>
+      <a href='firebreak.html'>Firebreak</a>
+      <a href='icehouse.html'>Icehouse</a>
+      <a href='meadow.html'>Meadow</a>
+      <a href='decoy.html'>Decoy</a>
+      <a href='lambing.html'>Lambing</a>
+      <a href='sheepwash.html'>Sheepwash</a>
+      <a href='hopgarden.html'>Hop Garden</a>
+      <a href='cidermill.html'>Cider Mill</a>
+      <a href='threshing.html'>Threshing</a>
+      <a href='sowing.html'>Sowing</a>
+      <a href='charcoal.html'>Charcoal</a>
+      <a href='hedge.html'>Hedge</a>
+      <a href='plough.html'>Plough</a>
+      <a href='watermeadow.html' class='on'>Water Meadow</a>
+    </div>
+  </div>
+</nav>
+
+<header class='page-head'>
+  <div class='wrap'>
+    <p class='kicker'>page eighty-one</p>
+    <h1>The Water Meadow</h1>
+    <p class='lede'>
+      Up on the clay they are ploughing for the frost. Down in the chalk valleys the frost is the enemy. Between Christmas
+      and March the drowner keeps a thin sheet of river water sliding over the meadow grass, an inch deep and never still:
+      chalk-spring water comes out of the ground at about fifty degrees, so the grass under it keeps growing while the
+      downs are white, and by the first week of March there is a bite for the ewes and their lambs weeks before anything
+      else is green. You have ten weeks, six beds and one river. Shut a hatch in a hard frost and the wet grass is burnt
+      black; leave the water on too long and a white scum comes up and the grass rots under it; open every hatch at once
+      when the river is low and none of them gets enough.
+    </p>
+  </div>
+</header>
+
+<main>
+
+  <section class='panel'>
+    <div class='wrap'>
+      <div class='plaque'>
+        <p class='who' id='rWho'>—</p>
+        <h3 id='rName'>—</h3>
+        <p id='rBlurb'>—</p>
+        <p class='book' id='rBook'>—</p>
+      </div>
+
+      <div class='stage'>
+        <canvas id='mead' width='640' height='430' aria-label='The meadow from above. The river runs along the top; a main carrier comes off it through the head hatch and runs down the left side, and six beds lie across the valley, each with its own small hatch and a carrier along its ridge. Grass is drawn darker or brighter green by how long it is, with water shown as a blue sheen on beds whose hatch is open, white scum where water has stood too long, and black where frost has burnt it. Underneath, a calendar of the ten weeks: the weather and the height of the river once each week has come, and how many beds you floated.'></canvas>
+        <p class='cellout' id='cellOut'>—</p>
+        <div class='hud' aria-live='off'>
+          <div><span>This week</span><b id='hWhen'>—</b></div>
+          <div id='hSkyBox'><span>Weather</span><b id='hSky'>—</b></div>
+          <div id='hRiverBox'><span>River</span><b id='hRiver'>—</b></div>
+          <div id='hWaterBox'><span>Water on</span><b id='hWater'>—</b></div>
+        </div>
+        <p class='plan' id='plan' aria-live='polite'>—</p>
+        <h5 style='margin-top:14px'>Hatches · open or shut each bed</h5>
+        <div class='acts' id='hatches'></div>
+        <h5 style='margin-top:14px'>Then</h5>
+        <div class='acts'>
+          <button class='btn ghost plot' type='button' id='bRun'>Let the week run<small>—</small></button>
+          <button class='btn ghost plot' type='button' id='bDig'>Let it run, and dig out the dry carriers<small>—</small></button>
+        </div>
+        <p class='keys'>Each turn is a week. You see this week&rsquo;s weather and the river before you set the hatches, never next week&rsquo;s. The river only carries enough for so many beds: open more than that and each gets a thin, patchy share. Water that runs keeps the grass warm and leaves silt on it; water that <b>stands</b> too long goes sour, faster in mild weather and slowest in a frost. A bed you shut needs a few days to drain before a hard frost, or the frost takes the wet grass. Carriers silt up while the water runs and can only be dug out while their bed is dry, and a week with the spade leaves less time to walk the hatches. Keys: <code>1</code>&ndash;<code>6</code> toggle a bed, <code>Enter</code> let the week run, <code>D</code> dig.</p>
+      </div>
+      <div class='msg' id='msg' aria-live='polite'></div>
+
+      <div class='verdict' id='verdict' aria-live='polite'></div>
+      <div class='stage' id='reveal' style='display:none'></div>
+
+      <div class='controls' style='margin-top:18px'>
+        <button class='btn small ghost' type='button' id='bAgain' style='display:none'>Drown the same meadow again</button>
+      </div>
+
+      <div class='rack'>
+        <div class='rack-row'>
+          <span class='rack-label'>Day</span>
+          <div class='controls'>
+            <button class='btn small ghost' id='btnDayPrev' type='button'>← Yesterday’s</button>
+            <button class='btn small ghost' id='btnDayToday' type='button'>Today’s</button>
+            <button class='btn small ghost' id='btnDayNext' type='button'>Tomorrow’s →</button>
+          </div>
+          <span class='daybar' id='dayOut'>—</span>
+        </div>
+      </div>
+      <p class='hint canvas-hint'>Every day is a different valley and a different winter: the Wylye or the Hampshire Avon below Salisbury, the Test or the Itchen, the Dorset Frome or the Piddle, the Kennet. Some winters are open and wet and the river runs bank-full and brown with good silt; some freeze for a fortnight with the river low and every hatch fighting for water.</p>
+    </div>
+  </section>
+
+  <section class='panel alt'>
+    <div class='wrap'>
+      <h2>What is real here and what is not</h2>
+      <p class='sub'>
+        Floated water meadows, the drowner, hatches, carriers and drains, the warmth of chalk-spring water, the scum,
+        and the early bite for ewes and lambs are all real. The meadow, the river and the winter are the day&rsquo;s number.
+      </p>
+      <ol class='steps'>
+        <li>
+          <span class='step-n'>01</span>
+          <h3>Floating upward</h3>
+          <p>From the seventeenth century the chalk valleys of Wiltshire, Hampshire, Dorset and Berkshire were laid out
+             as water meadows: a weir or hatch raised the river into a main carrier, smaller carriers ran along the tops
+             of ridged beds, and the water spilled over their edges, slid down the slopes in a thin sheet and was
+             gathered by drains back to the river below.</p>
+        </li>
+        <li>
+          <span class='step-n'>02</span>
+          <h3>The drowner</h3>
+          <p>The man who worked the hatches, cleared the carriers and judged how long each piece could stay under was
+             the drowner, or waterman, often shared between several farms. The rule was that the water must always be
+             moving: a meadow was flooded for a week or two in early winter, less as the weather warmed, and dried
+             between floods so the grass could breathe.</p>
+        </li>
+        <li>
+          <span class='step-n'>03</span>
+          <h3>First bite</h3>
+          <p>The prize was spring grass in March and April, the hungriest time of the farming year, when hay was gone and
+             nothing else grew. Ewes and lambs were folded on the meadow by day and taken up to the arable at night to
+             dung it for barley; later the meadow was shut up and cut for hay.</p>
+        </li>
+        <li>
+          <span class='step-n'>04</span>
+          <h3>What the page simplifies</h3>
+          <p>Six beds, ten week-long turns, four kinds of weather, four heights of river, and one number each for a
+             bed&rsquo;s grass, silt, sourness and carrier. There is no catchwork, no eel traps, no quarrels with the miller
+             over the water and no hay, and every rate and yield is a sensible guess, not any farm&rsquo;s book.</p>
+        </li>
+      </ol>
+
+      <p class='sub afterword'>
+        Eighty-one rooms, and one number doing all the work. Today it chooses the river, the meadow, and which weeks the
+        downs go white.
+      </p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class='wrap'>
+    <p>Static HTML, CSS and JavaScript. No trackers, no cookies, nothing stored.</p>
+    <p class='dim'><a href='./'>Back to the front page</a></p>
+  </div>
+</footer>
+
+<script src='watermeadow.js'></script>
+</body>
+</html>
