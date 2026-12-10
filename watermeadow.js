@@ -50,7 +50,7 @@
     { county: 'Dorset', river: 'the Piddle', names: ['Puddletown', 'Tolpuddle', 'Affpuddle'] },
     { county: 'Berkshire', river: 'the Kennet', names: ['Hungerford', 'Kintbury', 'Ramsbury'] }
   ];
-  var MEADS = ['Great Mead', 'Lammas Mead', 'Broad Mead', 'Hatch Mead', 'the Long Drowning', 'Withy Bed Mead',
+  var MEADS = ['Great Mead', 'Lammas Mead', 'Broad Mead', 'Hatch Mead', 'Long Drowning', 'Withy Bed Mead',
     'Upper Water Meadow', 'Parsonage Mead'];
   var DROWNERS = ['Job Pike', 'Eli Moody', 'Isaac Haskell', 'Thomas Sly', 'Reuben Gulliver', 'Amos Feltham', 'Noah Chalke'];
   var MASTERS = ['Mr Pinckney', 'Mr Fowle', 'Mr Bennett', 'Mr Toomer', 'Mr Rebbeck', 'Mr Sheppard'];
@@ -62,7 +62,7 @@
     '“Shut a hatch on a frosty night and you will see black grass in the morning.”',
     '“The first bite is worth half the hay.”'
   ];
-  var BEDS = 6, WEEKS = 10, LIMIT = 2.2, EWE_DAYS = 420;
+  var BEDS = 6, WEEKS = 10, LIMIT = 2.2, EWE_DAYS = 500;
   var WX = {
     hard: { name: 'hard frost', grow: 0.05, offGrow: 0, burn: 0.26, w: 0.5, col: '#cfe3ff' },
     cold: { name: 'cold, frosty nights', grow: 0.16, offGrow: 0.02, burn: 0.07, w: 0.8, col: '#86a9cf' },
