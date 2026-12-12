@@ -330,3 +330,40 @@ footer a{color:var(--accent)}
   html{scroll-behavior:auto}
   .btn,.room{transition:none}
 }
+
+/* ---------- shared nav (built by nav.js) ---------- */
+.nav-links{align-items:center;flex-wrap:nowrap;min-width:0}
+.nav-links a,.nav-rooms-btn{white-space:nowrap}
+.nav-rooms-btn{
+  font:inherit;font-size:.86rem;cursor:pointer;
+  color:var(--ink);background:transparent;
+  padding:6px 12px;border-radius:999px;border:1px solid var(--line);
+}
+.nav-rooms-btn:hover,.nav-rooms-btn[aria-expanded="true"]{border-color:var(--accent);color:var(--accent)}
+.nav-count{opacity:.6;margin-left:4px;font-size:.78rem}
+.nav-panel{
+  border-top:1px solid var(--line);
+  background:rgba(7,9,13,.96);
+  max-height:min(70vh,560px);overflow-y:auto;
+  padding:16px 0 20px;
+}
+.nav-filter{
+  width:100%;max-width:320px;margin-bottom:14px;
+  font:inherit;font-size:.9rem;color:var(--ink);
+  background:transparent;border:1px solid var(--line);border-radius:999px;padding:8px 14px;
+}
+.nav-filter:focus{outline:none;border-color:var(--accent)}
+.nav-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:2px 12px}
+.nav-grid a{
+  display:flex;gap:10px;align-items:baseline;
+  color:var(--dim);text-decoration:none;font-size:.88rem;
+  padding:6px 8px;border-radius:6px;
+}
+.nav-grid a b{font:500 .72rem ui-monospace,SFMono-Regular,Menlo,monospace;opacity:.5}
+.nav-grid a:hover{color:var(--ink);background:rgba(255,255,255,.04)}
+.nav-grid a.on{color:var(--accent)}
+.nav-grid a[hidden]{display:none}
+@media (max-width:640px){
+  .nav-step span{display:none}
+  .nav-links a,.nav-rooms-btn{padding:6px 9px}
+}
