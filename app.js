@@ -1533,3 +1533,59 @@
       'them beside an old drowner\'s rules and beside never drowning the meadow at all, on the same winter.</p>' +
     '</li>'), log.firstChild);
 })();
+
+/* ---------- Change 82: the Frost Fair ----------
+   Announced the same way as the rooms above, and runs after them, so it lands in front of them. */
+(function () {
+  'use strict';
+  function el(html) { var t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstChild; }
+  if (document.querySelector('a.room[href="frostfair.html"]')) return;
+
+  var nav = document.querySelector('.nav-links');
+  if (nav) nav.appendChild(el('<a href="frostfair.html">Frost Fair</a>'));
+
+  var cta = document.querySelector('.cta-row');
+  if (cta) {
+    var first = cta.querySelector('.btn:not(.ghost)');
+    if (first) first.classList.add('ghost');
+    cta.insertBefore(el('<a class="btn" href="frostfair.html">Walk out onto the ice</a>'), cta.firstChild);
+  }
+
+  var rooms = document.querySelector('#rooms .rooms');
+  if (rooms) rooms.insertBefore(el(
+    '<a class="room" href="frostfair.html">' +
+      '<span class="room-tag">However long the frost holds</span>' +
+      '<h3>The Frost Fair</h3>' +
+      '<p>The Thames has frozen above London Bridge and the town has walked out onto it. A waterman with no fares, one booth ' +
+      'and four stretches of ice: pitch where the crowd is, buy in for the day, and at every dusk decide whether to leave the ' +
+      'booth standing or carry it ashore before one soft night sends it down the river.</p>' +
+      '<span class="room-go">Pitch a booth on the river →</span>' +
+    '</a>'), rooms.firstChild);
+
+  var after = document.querySelector('#seed .afterword');
+  if (after) {
+    after.innerHTML = after.innerHTML
+      .replace('eighty-one jobs', 'eighty-two jobs')
+      .replace('One integer, eighty-one rooms.', 'At <a href="frostfair.html">the Frost Fair</a> it decides how long the ' +
+        'Thames stays frozen and which night the tide takes it back. One integer, eighty-two rooms.');
+  }
+
+  var log = document.querySelector('#log .log');
+  if (log) log.insertBefore(el(
+    '<li>' +
+      '<time>Change 82</time>' +
+      '<h3>A street for a fortnight, gone in a night</h3>' +
+      '<p>The Water Meadow kept the frost off the grass. Added <a href="frostfair.html">The Frost Fair</a>, which goes to the ' +
+      'one place a hard enough winter could stop: the Thames above old London Bridge, whose narrow arches and starlings held ' +
+      'the river back until it froze from bank to bank. The day\'s number picks the winter (the Great Frost of 1683&ndash;84, ' +
+      '1716, 1740, 1789 or the last fair in 1814), the waterman, his trade (hot purl and gin, gingerbread and toys, or a ' +
+      'printing press selling names printed on the river), how thick the ice starts, every day\'s weather, and the day the ' +
+      'thaw sets in.</p>' +
+      '<p>Each day you choose one of four stretches of ice, from the thick, quiet ice at Temple Stairs to the crowds of ' +
+      'Freezing Street, the soft Queenhithe channel and the floes jammed against the Bridge, buy in stock and trade. Half of ' +
+      'each day\'s weather falls after dark, so leaving the booth standing is a bet on tomorrow; the watermen\'s reading of ' +
+      'the evening sky is right three times in four. The canvas draws the frozen river from above, booths, bridge and open ' +
+      'water, over a calendar of the fair. When the ice has gone the page sets your takings beside an old waterman\'s rules ' +
+      'and beside never going on the ice at all, on the same frost.</p>' +
+    '</li>'), log.firstChild);
+})();
