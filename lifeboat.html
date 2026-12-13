@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<title>The Lifeboat — Drift</title>
+<meta name='description' content='A ship is on the outer bank in a winter gale with her crew in the rigging. Pull a twelve-oared lifeboat off the beach, get to windward of the wreck, anchor, veer down on the cable, take them off and bring them ashore before she breaks up.'>
+<link rel='stylesheet' href='style.css'>
+<link rel='icon' href='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%230d2233%22/%3E%3Cellipse cx=%2216%22 cy=%2218%22 rx=%2212%22 ry=%225%22 fill=%22%23e9eef3%22/%3E%3Crect x=%224%22 y=%2216%22 width=%2224%22 height=%223%22 fill=%22%231f5f8b%22/%3E%3Cpath d=%22M16 4v12l8-1z%22 fill=%22%23c8553d%22/%3E%3C/svg%3E'>
+<style>
+  .nav-inner{height:auto;min-height:56px;padding:9px 0}
+  .nav-links{flex-wrap:wrap;justify-content:flex-end}
+
+  .plaque{border:1px solid var(--line);border-radius:16px;padding:26px 28px;margin-bottom:22px;
+    background:linear-gradient(160deg,rgba(180,210,240,.12),rgba(242,211,107,.05))}
+  .plaque h3{margin:0 0 6px;font-size:1.4rem;letter-spacing:-.01em;font-family:Georgia,serif}
+  .plaque .who{margin:0 0 8px;font:600 11px/1.3 ui-monospace,Menlo,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--accent2)}
+  .plaque p{margin:14px 0 0;color:var(--dim);font-size:.95rem}
+  .plaque b{color:var(--ink);font-weight:650}
+  .plaque .book{border-left:2px solid rgba(110,180,240,.5);padding-left:14px;font-family:Georgia,serif;font-style:italic}
+  .stage{border:1px solid var(--line);border-radius:16px;padding:16px 18px;background:rgba(11,15,22,.5);margin-top:18px}
+  .stage h5{margin:16px 0 8px;font:600 .68rem ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  .stage h5:first-child{margin-top:0}
+  .hud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(14,19,27,.7);margin-top:12px}
+  .hud div{min-width:0}
+  .hud span{display:block;font:600 .6rem ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  .hud b{display:block;font:600 .86rem ui-monospace,Menlo,monospace;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hud div.alarm b{color:#ffb27a}
+  .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+  .acts .btn{padding:8px 14px;font-size:.82rem}
+  .acts .btn[disabled]{opacity:.35;cursor:not-allowed;transform:none}
+  .acts .btn.pitch{flex:1 1 140px;text-align:left;line-height:1.25}
+  .acts .btn.load{flex:1 1 80px;text-align:left;line-height:1.25}
+  .acts .btn.plot{flex:1 1 220px;text-align:left;line-height:1.25}
+  .acts .btn small{display:block;font-weight:500;opacity:.8;font-size:.74rem;margin-top:2px}
+  .acts .btn[aria-pressed=true]{border-color:#7fc4ff;color:#7fc4ff;background:rgba(127,196,255,.08)}
+  .keys{margin:10px 0 0;font-size:.8rem;color:var(--dim)}
+  .msg{margin:12px 0 0;padding:12px 16px;border-radius:12px;border:1px solid var(--line);background:rgba(11,15,22,.6);font-size:.92rem;color:var(--dim)}
+  .msg:empty{display:none}
+  .msg b{color:var(--ink)}
+  .verdict{margin:18px 0 0;padding:14px 18px;border-radius:14px;border:1px solid var(--line);font-size:.94rem;color:var(--dim)}
+  .verdict:empty{display:none}
+  .verdict p{margin:0 0 8px}
+  .verdict b{color:var(--ink)}
+  .verdict.good{border-color:rgba(100,240,200,.45);background:rgba(100,240,200,.06)}
+  .verdict.warn{border-color:rgba(255,206,106,.45);background:rgba(255,206,106,.06)}
+  #reveal p{color:var(--dim);font-size:.92rem;margin:10px 0 0}
+  .card{width:100%;border-collapse:collapse;margin-top:8px;font-size:.88rem}
+  .card td,.card th{padding:7px 8px;border-top:1px solid var(--line);color:var(--dim);vertical-align:top;text-align:left;font-weight:500}
+  .card th{font:600 .62rem ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase}
+  .card td.n{font:600 .86rem ui-monospace,Menlo,monospace;color:var(--ink);white-space:nowrap;text-align:right}
+  .card tr.tot td{color:var(--ink);font-weight:650}
+  .daybar{font-size:.9rem;color:var(--dim)}
+  .cellout{margin:8px 0 0;font:600 .78rem ui-monospace,Menlo,monospace;color:var(--dim)}
+  .plan{margin:12px 0 0;padding:10px 14px;border:1px solid rgba(127,196,255,.3);border-radius:12px;background:rgba(127,196,255,.05);font-size:.86rem;color:var(--dim)}
+  .plan b{color:#7fc4ff;font-weight:600}
+  .plan i{color:#f2d36b;font-style:normal}
+  #sea{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px;background:#0b0f16;touch-action:manipulation;cursor:pointer}
+
+  .pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-width:330px;margin-top:10px}
+  .pad .btn{padding:7px 6px;font-size:.8rem;text-align:center;line-height:1.15}
+  .pad .btn small{display:block;font-weight:500;opacity:.75;font-size:.68rem;margin-top:1px}
+  .pad .btn[disabled]{opacity:.3;cursor:not-allowed}
+  .controls-split{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start}
+  .controls-split > div{flex:1 1 260px;min-width:0}
+  @media (max-width:760px){
+    .hud{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @media (max-width:640px){
+    .nav{position:static}
+    .wrap{padding:0 16px}
+    .plaque{padding:20px 18px}
+    .stage{padding:14px 12px}
+  }
+</style>
+</head>
+<body class='plain'>
+
+<nav class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="./"><span class="dot"></span>Drift</a>
+    <div class="nav-links">
+      <a href="./">Home</a>
+      <a href="./#rooms">All rooms</a>
+    </div>
+  </div>
+</nav>
+<script src="nav.js" defer></script>
+
+<header class='page-head'>
+  <div class='wrap'>
+    <p class='kicker'>page eighty-three</p>
+    <h1>The Lifeboat</h1>
+    <p class='lede'>
+      The Frost Fair ended the way every hard winter ends, with a gale. Out on the banks that guard the English coast a
+      ship has driven ashore in the night, and her crew have gone up into the rigging because the deck is under water.
+      At the station the maroons have gone, the launchers have the boat on her carriage, and twelve men in cork jackets
+      are pulling her off the beach into the surf, straight into the wind that put the ship there. A pulling lifeboat
+      could not simply row up to a wreck on a bank: the broken water would throw her against the hull or roll her
+      over. The way it was done was to get to windward, let go the anchor, and veer down on the cable until the boat
+      lay under the ship&rsquo;s lee, held off by the rope, while people came down to her one at a time.
+    </p>
+  </div>
+</header>
+
+<main>
+
+  <section class='panel'>
+    <div class='wrap'>
+      <div class='plaque'>
+        <p class='who' id='rWho'>—</p>
+        <h3 id='rName'>—</h3>
+        <p id='rBlurb'>—</p>
+        <p class='book' id='rBook'>—</p>
+      </div>
+
+      <div class='stage'>
+        <canvas id='sea' width='640' height='440' aria-label='A chart of the sea off the lifeboat station, north at the top. The beach and the boathouse run along the bottom. Pale patches ringed with white are sandbanks with broken water on them. The wreck is a dark hull with two masts on the outer bank, with a yellow dot for each person still in her rigging. The lifeboat is a small white boat; her track is drawn in orange dashes, and when she is at anchor a line runs from her to the anchor. A box in the top corner shows the wind, its force and the set of the tide.'></canvas>
+        <p class='cellout' id='cellOut'>—</p>
+        <div class='hud' aria-live='off'>
+          <div><span>Time</span><b id='hWhen'>—</b></div>
+          <div><span>Wind &amp; tide</span><b id='hWind'>—</b></div>
+          <div id='hCrewBox'><span>Crew strength</span><b id='hCrew'>—</b></div>
+          <div id='hPeopleBox'><span>Boat / wreck / ashore</span><b id='hPeople'>—</b></div>
+        </div>
+        <p class='plan' id='plan' aria-live='polite'>—</p>
+        <div class='controls-split'>
+          <div>
+            <h5 style='margin-top:14px'>Heading · ten minutes a turn</h5>
+            <div class='pad' id='pad'>
+              <button class='btn ghost' type='button' data-k='7'>&#8598; NW<small>—</small></button>
+              <button class='btn ghost' type='button' data-k='0'>&#8593; N<small>—</small></button>
+              <button class='btn ghost' type='button' data-k='1'>&#8599; NE<small>—</small></button>
+              <button class='btn ghost' type='button' data-k='6'>&#8592; W<small>—</small></button>
+              <button class='btn ghost' type='button' id='bRest'>Lie to<small>—</small></button>
+              <button class='btn ghost' type='button' data-k='2'>&#8594; E<small>—</small></button>
+              <button class='btn ghost' type='button' data-k='5'>&#8601; SW<small>—</small></button>
+              <button class='btn ghost' type='button' data-k='4'>&#8595; S<small>—</small></button>
+              <button class='btn ghost' type='button' data-k='3'>&#8600; SE<small>—</small></button>
+            </div>
+          </div>
+          <div>
+            <h5 style='margin-top:14px'>Boat</h5>
+            <div class='acts'>
+              <button class='btn ghost plot' type='button' id='bSail' aria-pressed='false'>Under oars <small>—</small></button>
+              <button class='btn ghost plot' type='button' id='bAnchor'>Let go anchor <small>—</small></button>
+              <button class='btn plot' type='button' id='bTake'>Take them off<small>—</small></button>
+            </div>
+          </div>
+        </div>
+        <p class='keys'>Every turn is ten minutes. Pulling costs the crew strength, most of all into the wind, and a tired crew pulls slower; the wind and the tide set the boat down while she moves. Under sail she costs nothing and goes fast, but cannot point closer than about sixty degrees to the wind. In broken water on a bank, seas come aboard and wear the crew out. At anchor the heading pad works the cable instead: <b>veer</b> (down the wind) lets out a length, <b>haul</b> (up the wind) takes one in, and <b>sheer</b> (across it) slides the boat sideways with the rudder. Alongside the wreck at anchor you can take six a turn; without an anchor, two, and the boat takes a beating. The boat holds fourteen. Anywhere on the beach will do to land them. Keys: numpad or arrows to steer, <code>5</code> or space to lie to, <code>A</code> anchor, <code>S</code> sail, <code>T</code> take them off. You can also click the chart around the boat.</p>
+      </div>
+      <div class='msg' id='msg' aria-live='polite'></div>
+
+      <div class='verdict' id='verdict' aria-live='polite'></div>
+      <div class='stage' id='reveal' style='display:none'></div>
+
+      <div class='controls' style='margin-top:18px'>
+        <button class='btn small ghost' type='button' id='bAgain' style='display:none'>Launch again to the same wreck</button>
+      </div>
+
+      <div class='rack'>
+        <div class='rack-row'>
+          <span class='rack-label'>Day</span>
+          <div class='controls'>
+            <button class='btn small ghost' id='btnDayPrev' type='button'>← Yesterday’s</button>
+            <button class='btn small ghost' id='btnDayToday' type='button'>Today’s</button>
+            <button class='btn small ghost' id='btnDayNext' type='button'>Tomorrow’s →</button>
+          </div>
+          <span class='daybar' id='dayOut'>—</span>
+        </div>
+      </div>
+      <p class='hint canvas-hint'>Every day is a different service: twelve stations from Tynemouth to Padstow, a collier brig, a timber barque or an emigrant ship, a fresh gale or a full storm, a wind that backs or veers in the second hour, and a wreck that holds together longer on some days than on others.</p>
+    </div>
+  </section>
+
+  <section class='panel alt'>
+    <div class='wrap'>
+      <h2>What is real here and what is not</h2>
+      <p class='sub'>
+        The stations, the boats pulled and sailed by volunteer crews, the carriage launches, the cork jackets and the
+        technique of anchoring to windward and veering down are all real. The ship, her people, the banks as drawn and
+        the weather are the day&rsquo;s number.
+      </p>
+      <ol class='steps'>
+        <li>
+          <span class='step-n'>01</span>
+          <h3>The boats</h3>
+          <p>Through most of the nineteenth century a lifeboat was an open wooden boat of thirty to forty feet, pulled by
+             ten to fourteen oars and carrying a lugsail, built to free herself of water and, from the 1850s, usually to
+             right herself if she capsized. Most were launched off the open beach on a carriage, by horses and helpers.</p>
+        </li>
+        <li>
+          <span class='step-n'>02</span>
+          <h3>The crews</h3>
+          <p>The crews were local boatmen and fishermen, paid a few shillings a service, with a coxswain who knew every
+             bank and tide on that piece of coast. A service against a full gale could last many hours, and the pulling
+             itself was what wore crews out.</p>
+        </li>
+        <li>
+          <span class='step-n'>03</span>
+          <h3>Veering down</h3>
+          <p>Coming straight in on a ship among breakers risked being smashed against her or thrown onto the bank. The
+             usual approach was to anchor to windward and pay out cable, letting the sea carry the boat down until she lay
+             close under the wreck, held off by the anchor, while survivors came down a rope.</p>
+        </li>
+        <li>
+          <span class='step-n'>04</span>
+          <h3>What the page simplifies</h3>
+          <p>The sea is a grid of boat lengths, the wind and tide are steady between their single changes, the anchor
+             always holds, and the boat never capsizes. Strength, speeds and the hour the wreck goes are sensible guesses,
+             not anyone&rsquo;s service records.</p>
+        </li>
+      </ol>
+
+      <p class='sub afterword'>
+        Eighty-two rooms, and one number doing all the work. Today it puts a ship on the bank, chooses the wind, and decides how long she will hold.
+      </p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class='wrap'>
+    <p>Static HTML, CSS and JavaScript. No trackers, no cookies, nothing stored.</p>
+    <p class='dim'><a href='./'>Back to the front page</a></p>
+  </div>
+</footer>
+
+<script src='lifeboat.js'></script>
+</body>
+</html>

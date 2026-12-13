@@ -87,7 +87,8 @@
     ["hedge.html", "The Hedge", "three winter days"],
     ["plough.html", "The Plough", "Plough Monday to Candlemas"],
     ["watermeadow.html", "The Water Meadow", "Christmas to the first bite"],
-    ["frostfair.html", "The Frost Fair", "However long the frost holds"]
+    ["frostfair.html", "The Frost Fair", "However long the frost holds"],
+    ["lifeboat.html", "The Lifeboat", "Until she breaks up"]
   ];
 
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
