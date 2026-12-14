@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<title>The Snowdrift — Drift</title>
+<meta name='description' content='The morning after a blizzard on a hill farm, with the flock somewhere under the drifts. Read the snow, look for breathing holes, work the dog, probe with a stick and dig the ewes out before the cold or the thaw gets them.'>
+<link rel='stylesheet' href='style.css'>
+<link rel='icon' href='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%23dfe7f0%22/%3E%3Cpath d=%22M3 22 Q16 8 29 22 Z%22 fill=%22%23ffffff%22/%3E%3Ccircle cx=%2219%22 cy=%2217%22 r=%222%22 fill=%22%23c9a54f%22/%3E%3Crect x=%223%22 y=%2222%22 width=%2226%22 height=%223%22 fill=%22%233a3936%22/%3E%3C/svg%3E'>
+<style>
+  .nav-inner{height:auto;min-height:56px;padding:9px 0}
+  .nav-links{flex-wrap:wrap;justify-content:flex-end}
+
+  .plaque{border:1px solid var(--line);border-radius:16px;padding:26px 28px;margin-bottom:22px;
+    background:linear-gradient(160deg,rgba(180,210,240,.12),rgba(242,211,107,.05))}
+  .plaque h3{margin:0 0 6px;font-size:1.4rem;letter-spacing:-.01em;font-family:Georgia,serif}
+  .plaque .who{margin:0 0 8px;font:600 11px/1.3 ui-monospace,Menlo,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--accent2)}
+  .plaque p{margin:14px 0 0;color:var(--dim);font-size:.95rem}
+  .plaque b{color:var(--ink);font-weight:650}
+  .plaque .book{border-left:2px solid rgba(110,180,240,.5);padding-left:14px;font-family:Georgia,serif;font-style:italic}
+  .stage{border:1px solid var(--line);border-radius:16px;padding:16px 18px;background:rgba(11,15,22,.5);margin-top:18px}
+  .stage h5{margin:16px 0 8px;font:600 .68rem ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  .stage h5:first-child{margin-top:0}
+  .hud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(14,19,27,.7);margin-top:12px}
+  .hud div{min-width:0}
+  .hud span{display:block;font:600 .6rem ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  .hud b{display:block;font:600 .86rem ui-monospace,Menlo,monospace;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hud div.alarm b{color:#ffb27a}
+  .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+  .acts .btn{padding:8px 14px;font-size:.82rem}
+  .acts .btn[disabled]{opacity:.35;cursor:not-allowed;transform:none}
+  .acts .btn.pitch{flex:1 1 140px;text-align:left;line-height:1.25}
+  .acts .btn.load{flex:1 1 80px;text-align:left;line-height:1.25}
+  .acts .btn.plot{flex:1 1 220px;text-align:left;line-height:1.25}
+  .acts .btn small{display:block;font-weight:500;opacity:.8;font-size:.74rem;margin-top:2px}
+  .acts .btn[aria-pressed=true]{border-color:#7fc4ff;color:#7fc4ff;background:rgba(127,196,255,.08)}
+  .keys{margin:10px 0 0;font-size:.8rem;color:var(--dim)}
+  .msg{margin:12px 0 0;padding:12px 16px;border-radius:12px;border:1px solid var(--line);background:rgba(11,15,22,.6);font-size:.92rem;color:var(--dim)}
+  .msg:empty{display:none}
+  .msg b{color:var(--ink)}
+  .verdict{margin:18px 0 0;padding:14px 18px;border-radius:14px;border:1px solid var(--line);font-size:.94rem;color:var(--dim)}
+  .verdict:empty{display:none}
+  .verdict p{margin:0 0 8px}
+  .verdict b{color:var(--ink)}
+  .verdict.good{border-color:rgba(100,240,200,.45);background:rgba(100,240,200,.06)}
+  .verdict.warn{border-color:rgba(255,206,106,.45);background:rgba(255,206,106,.06)}
+  #reveal p{color:var(--dim);font-size:.92rem;margin:10px 0 0}
+  .card{width:100%;border-collapse:collapse;margin-top:8px;font-size:.88rem}
+  .card td,.card th{padding:7px 8px;border-top:1px solid var(--line);color:var(--dim);vertical-align:top;text-align:left;font-weight:500}
+  .card th{font:600 .62rem ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase}
+  .card td.n{font:600 .86rem ui-monospace,Menlo,monospace;color:var(--ink);white-space:nowrap;text-align:right}
+  .card tr.tot td{color:var(--ink);font-weight:650}
+  .daybar{font-size:.9rem;color:var(--dim)}
+  .cellout{margin:8px 0 0;font:600 .78rem ui-monospace,Menlo,monospace;color:var(--dim)}
+  .plan{margin:12px 0 0;padding:10px 14px;border:1px solid rgba(127,196,255,.3);border-radius:12px;background:rgba(127,196,255,.05);font-size:.86rem;color:var(--dim)}
+  .plan b{color:#7fc4ff;font-weight:600}
+  .plan i{color:#f2d36b;font-style:normal}
+  #fell{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px;background:#c8d2de;touch-action:manipulation;cursor:crosshair}
+
+  .pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-width:330px;margin-top:10px}
+  .pad .btn{padding:7px 6px;font-size:.8rem;text-align:center;line-height:1.15}
+  .pad .btn small{display:block;font-weight:500;opacity:.75;font-size:.68rem;margin-top:1px}
+  .pad .btn[disabled]{opacity:.3;cursor:not-allowed}
+  .controls-split{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start}
+  .controls-split > div{flex:1 1 260px;min-width:0}
+  @media (max-width:760px){
+    .hud{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @media (max-width:640px){
+    .nav{position:static}
+    .wrap{padding:0 16px}
+    .plaque{padding:20px 18px}
+    .stage{padding:14px 12px}
+  }
+</style>
+</head>
+<body class='plain'>
+
+<nav class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="./"><span class="dot"></span>Drift</a>
+    <div class="nav-links">
+      <a href="./">Home</a>
+      <a href="./#rooms">All rooms</a>
+    </div>
+  </div>
+</nav>
+<script src="nav.js" defer></script>
+
+<header class='page-head'>
+  <div class='wrap'>
+    <p class='kicker'>page eighty-four</p>
+    <h1>The Snowdrift</h1>
+    <p class='lede'>
+      The Lifeboat went out into the gale. Inland, the same weather came over the hills as snow. When a blizzard blows
+      up, sheep on the open fell do what has kept them alive for a thousand winters: they turn their tails to the wind
+      and drift with it until they reach a wall, then they lie down in its shelter. And the wind does what wind does
+      with snow, which is to drop it in exactly the same place, in the still air on the lee side of every wall. By
+      morning the flock is under ten feet of it. A sheep can live a surprisingly long time down there, breathing
+      through a little hole that her own warmth melts in the crust, but not for ever, and not if the thaw sends the
+      beck through the drift she is in.
+    </p>
+  </div>
+</header>
+
+<main>
+
+  <section class='panel'>
+    <div class='wrap'>
+      <div class='plaque'>
+        <p class='who' id='rWho'>—</p>
+        <h3 id='rName'>—</h3>
+        <p id='rBlurb'>—</p>
+        <p class='book' id='rBook'>—</p>
+      </div>
+
+      <div class='stage'>
+        <canvas id='fell' width='640' height='416' aria-label='A map of the snow-covered intake above the farm, north at the top. Brighter white is deeper snow. Dark lines are dry-stone walls, with long drifts on their sheltered side. A dashed blue line is the beck under the snow in its gill. The farmhouse is at the bottom left and the shepherd is a red dot. Yellow dots are small holes in the crust seen nearby. Click any square to wade there and probe it.'></canvas>
+        <p class='cellout' id='cellOut'>—</p>
+        <div class='hud' aria-live='off'>
+          <div><span>Time</span><b id='hWhen'>—</b></div>
+          <div id='hLightBox'><span>Light left</span><b id='hLight'>—</b></div>
+          <div><span>Wind was</span><b id='hWind'>—</b></div>
+          <div><span>The flock</span><b id='hFound'>—</b></div>
+        </div>
+        <p class='plan' id='plan' aria-live='polite'>—</p>
+        <div class='acts'>
+          <button class='btn ghost plot' type='button' id='bDog'>Work the dog<small>—</small></button>
+          <button class='btn ghost plot' type='button' id='bNight'>Home for the night<small>—</small></button>
+        </div>
+        <p class='keys'>Click a square to wade to it and push the stick down (3 minutes). Wading costs more the deeper the snow, and climbing a wall costs extra. If the stick finds a ewe you dig her out, which takes longer the deeper she lies; she is alive if you reached her in time. The dog works everything within two squares of you and marks the nearest ewe she smells. Brighter, smoother snow is deeper. Each ewe has her own limit, and none of them is told to you.</p>
+      </div>
+      <div class='msg' id='msg' aria-live='polite'></div>
+
+      <div class='verdict' id='verdict' aria-live='polite'></div>
+      <div class='stage' id='reveal' style='display:none'></div>
+
+      <div class='controls' style='margin-top:18px'>
+        <button class='btn small ghost' type='button' id='bAgain' style='display:none'>Go out again to the same snow</button>
+      </div>
+
+      <div class='rack'>
+        <div class='rack-row'>
+          <span class='rack-label'>Day</span>
+          <div class='controls'>
+            <button class='btn small ghost' id='btnDayPrev' type='button'>← Yesterday’s</button>
+            <button class='btn small ghost' id='btnDayToday' type='button'>Today’s</button>
+            <button class='btn small ghost' id='btnDayNext' type='button'>Tomorrow’s →</button>
+          </div>
+          <span class='daybar' id='dayOut'>—</span>
+        </div>
+      </div>
+      <p class='hint canvas-hint'>Every day is a different hill: ten dales from the Ettrick hills to the Peak, five real winters, a wind from any of eight quarters, its own walls and gill, and ten to thirteen ewes lying where that wind put them.</p>
+    </div>
+  </section>
+
+  <section class='panel alt'>
+    <div class='wrap'>
+      <h2>What is real here and what is not</h2>
+      <p class='sub'>
+        The winters, the dales, the breeds and the way shepherds found buried sheep are real. The farm, the walls, the
+        drifts and every ewe are the day&rsquo;s number.
+      </p>
+      <ol class='steps'>
+        <li>
+          <span class='step-n'>01</span>
+          <h3>The lee of the wall</h3>
+          <p>Snow carried by the wind drops out where the wind slackens, and the slackest air on an open hill is just
+             behind a wall, a bank or the lip of a gully. Sheep seek the same shelter in a storm, which is why hill
+             shepherds after a blizzard went first along the lee side of every wall and down every gill.</p>
+        </li>
+        <li>
+          <span class='step-n'>02</span>
+          <h3>Breathing holes</h3>
+          <p>A buried sheep&rsquo;s breath and warmth melt a small hole up through the snow, often stained yellowish at
+             the rim. Shepherds walked the drifts looking for them and pushed down a long stick or crook to feel for
+             wool. Sheep have been dug out alive after a week or more, and now and then after much longer.</p>
+        </li>
+        <li>
+          <span class='step-n'>03</span>
+          <h3>The dog</h3>
+          <p>A good working dog can smell a sheep through several feet of snow and will stop and scratch over it.
+             In the great snows of 1947 and 1963 dogs found a great many of the sheep that were saved.</p>
+        </li>
+        <li>
+          <span class='step-n'>04</span>
+          <h3>What the page simplifies</h3>
+          <p>The hill is a grid, every wall is straight, the snow does not move once the storm has stopped, and the
+             probe never misses. How long each ewe lasts, how long digging takes and when the thaw comes are sensible
+             guesses for a game, not anyone&rsquo;s farm diary.</p>
+        </li>
+      </ol>
+
+      <p class='sub afterword'>
+        Eighty-three rooms, and one number doing all the work. Today it brings a storm over the fell, chooses the wind, and decides where every ewe lay down.
+      </p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class='wrap'>
+    <p>Static HTML, CSS and JavaScript. No trackers, no cookies, nothing stored.</p>
+    <p class='dim'><a href='./'>Back to the front page</a></p>
+  </div>
+</footer>
+
+<script src='snowdrift.js'></script>
+</body>
+</html>
