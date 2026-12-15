@@ -89,7 +89,8 @@
     ["watermeadow.html", "The Water Meadow", "Christmas to the first bite"],
     ["frostfair.html", "The Frost Fair", "However long the frost holds"],
     ["lifeboat.html", "The Lifeboat", "Until she breaks up"],
-    ["snowdrift.html", "The Snowdrift", "Two short days after the blizzard"]
+    ["snowdrift.html", "The Snowdrift", "Two short days after the blizzard"],
+    ["sorting.html", "The Sorting Carriage", "Overnight, in Christmas week"]
   ];
 
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }

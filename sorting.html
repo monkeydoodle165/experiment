@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<title>The Sorting Carriage — Drift</title>
+<meta name='description' content='A Travelling Post Office on a December night in Christmas week. Sort the letters into the frame by the office that will deliver them, and swing the pouch out on the arm at each lineside standard at full speed, timed from a landmark in the book.'>
+<link rel='stylesheet' href='style.css'>
+<link rel='icon' href='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%230b0f16%22/%3E%3Crect x=%223%22 y=%2212%22 width=%2226%22 height=%2212%22 rx=%222%22 fill=%22%237a2a22%22/%3E%3Crect x=%226%22 y=%2215%22 width=%225%22 height=%224%22 fill=%22%23f2d36b%22/%3E%3Crect x=%2213%22 y=%2215%22 width=%225%22 height=%224%22 fill=%22%23f2d36b%22/%3E%3Crect x=%2220%22 y=%2215%22 width=%225%22 height=%224%22 fill=%22%23f2d36b%22/%3E%3Cellipse cx=%2229%22 cy=%2210%22 rx=%222%22 ry=%223.5%22 fill=%22%23a0683a%22/%3E%3C/svg%3E'>
+<style>
+  .nav-inner{height:auto;min-height:56px;padding:9px 0}
+  .nav-links{flex-wrap:wrap;justify-content:flex-end}
+
+  .plaque{border:1px solid var(--line);border-radius:16px;padding:26px 28px;margin-bottom:22px;
+    background:linear-gradient(160deg,rgba(180,210,240,.12),rgba(242,211,107,.05))}
+  .plaque h3{margin:0 0 6px;font-size:1.4rem;letter-spacing:-.01em;font-family:Georgia,serif}
+  .plaque .who{margin:0 0 8px;font:600 11px/1.3 ui-monospace,Menlo,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--accent2)}
+  .plaque p{margin:14px 0 0;color:var(--dim);font-size:.95rem}
+  .plaque b{color:var(--ink);font-weight:650}
+  .plaque .book{border-left:2px solid rgba(110,180,240,.5);padding-left:14px;font-family:Georgia,serif;font-style:italic}
+  .stage{border:1px solid var(--line);border-radius:16px;padding:16px 18px;background:rgba(11,15,22,.5);margin-top:18px}
+  .stage h5{margin:16px 0 8px;font:600 .68rem ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  .stage h5:first-child{margin-top:0}
+  .hud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(14,19,27,.7);margin-top:12px}
+  .hud div{min-width:0}
+  .hud span{display:block;font:600 .6rem ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  .hud b{display:block;font:600 .86rem ui-monospace,Menlo,monospace;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hud div.alarm b{color:#ffb27a}
+  .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+  .acts .btn{padding:8px 14px;font-size:.82rem}
+  .acts .btn[disabled]{opacity:.35;cursor:not-allowed;transform:none}
+  .acts .btn.pitch{flex:1 1 140px;text-align:left;line-height:1.25}
+  .acts .btn.load{flex:1 1 80px;text-align:left;line-height:1.25}
+  .acts .btn.plot{flex:1 1 220px;text-align:left;line-height:1.25}
+  .acts .btn small{display:block;font-weight:500;opacity:.8;font-size:.74rem;margin-top:2px}
+  .acts .btn[aria-pressed=true]{border-color:#7fc4ff;color:#7fc4ff;background:rgba(127,196,255,.08)}
+  .keys{margin:10px 0 0;font-size:.8rem;color:var(--dim)}
+  .msg{margin:12px 0 0;padding:12px 16px;border-radius:12px;border:1px solid var(--line);background:rgba(11,15,22,.6);font-size:.92rem;color:var(--dim)}
+  .msg:empty{display:none}
+  .msg b{color:var(--ink)}
+  .verdict{margin:18px 0 0;padding:14px 18px;border-radius:14px;border:1px solid var(--line);font-size:.94rem;color:var(--dim)}
+  .verdict:empty{display:none}
+  .verdict p{margin:0 0 8px}
+  .verdict b{color:var(--ink)}
+  .verdict.good{border-color:rgba(100,240,200,.45);background:rgba(100,240,200,.06)}
+  .verdict.warn{border-color:rgba(255,206,106,.45);background:rgba(255,206,106,.06)}
+  #reveal p{color:var(--dim);font-size:.92rem;margin:10px 0 0}
+  .card{width:100%;border-collapse:collapse;margin-top:8px;font-size:.88rem}
+  .card td,.card th{padding:7px 8px;border-top:1px solid var(--line);color:var(--dim);vertical-align:top;text-align:left;font-weight:500}
+  .card th{font:600 .62rem ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase}
+  .card td.n{font:600 .86rem ui-monospace,Menlo,monospace;color:var(--ink);white-space:nowrap;text-align:right}
+  .card tr.tot td{color:var(--ink);font-weight:650}
+  .daybar{font-size:.9rem;color:var(--dim)}
+  .cellout{margin:8px 0 0;font:600 .78rem ui-monospace,Menlo,monospace;color:var(--dim)}
+  .plan{margin:12px 0 0;padding:10px 14px;border:1px solid rgba(127,196,255,.3);border-radius:12px;background:rgba(127,196,255,.05);font-size:.86rem;color:var(--dim)}
+  .plan b{color:#7fc4ff;font-weight:600}
+  .plan i{color:#f2d36b;font-style:normal}
+  #window{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px;background:#05070d}
+
+  .pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-width:330px;margin-top:10px}
+  .pad .btn{padding:7px 6px;font-size:.8rem;text-align:center;line-height:1.15}
+  .pad .btn small{display:block;font-weight:500;opacity:.75;font-size:.68rem;margin-top:1px}
+  .pad .btn[disabled]{opacity:.3;cursor:not-allowed}
+  .controls-split{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start}
+  .controls-split > div{flex:1 1 260px;min-width:0}
+  @media (max-width:760px){
+    .hud{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @media (max-width:640px){
+    .nav{position:static}
+    .wrap{padding:0 16px}
+    .plaque{padding:20px 18px}
+    .stage{padding:14px 12px}
+  }
+
+  .sortbay{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:14px;margin-top:14px;align-items:start}
+  #letter{border:1px solid rgba(242,211,107,.35);border-radius:6px;padding:12px 14px;background:#efe6d2;color:#2a2318;min-height:138px;font-family:Georgia,serif;box-shadow:2px 3px 0 rgba(0,0,0,.35)}
+  #letter p{margin:0}
+  #letter .kind{font:600 .62rem ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;color:#8a6a3a;margin-bottom:8px}
+  #letter .addr{font-size:1rem;line-height:1.35;font-style:italic}
+  #letter .addr b{font-style:normal;font-weight:700;color:#1a140c}
+  #letter .left{margin-top:10px;font:600 .66rem ui-monospace,Menlo,monospace;color:#7a6a50}
+  #letter .empty{color:#7a6a50;font-style:italic}
+  #frame{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  #frame .btn{padding:8px 8px;font-size:.8rem;text-align:left;line-height:1.2;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  #frame .btn small{display:block;font-weight:500;opacity:.75;font-size:.68rem;margin-top:2px}
+  #frame .btn .k{font:600 .7rem ui-monospace,Menlo,monospace;color:#f2d36b}
+  #frame .btn[disabled]{opacity:.32;cursor:not-allowed}
+  #book small{color:var(--dim)}
+  @media (max-width:640px){
+    .sortbay{grid-template-columns:1fr}
+    #letter{min-height:0}
+    #frame{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+</style>
+</head>
+<body class='plain'>
+
+<nav class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="./"><span class="dot"></span>Drift</a>
+    <div class="nav-links">
+      <a href="./">Home</a>
+      <a href="./#rooms">All rooms</a>
+    </div>
+  </div>
+</nav>
+<script src="nav.js" defer></script>
+
+<header class='page-head'>
+  <div class='wrap'>
+    <p class='kicker'>page eighty-five</p>
+    <h1>The Sorting Carriage</h1>
+    <p class='lede'>
+      The Snowdrift kept a shepherd out on the fell for two short days. The same nights, the mail still ran. For a hundred
+      and thirty years a Travelling Post Office went up every main line in Britain overnight: a carriage fitted out as a
+      sorting office, with men standing at a frame of pigeonholes sorting letters as the train ran, and, down the other
+      side, the apparatus. At lineside standards outside towns the train did not stop. A leather pouch was hung on an
+      arm swung out from the carriage door, a net swung out beside it, and at sixty miles an hour the pouch was knocked
+      off into a net on the ground while the pouch hanging on the standard was snatched into the train. In the week
+      before Christmas the bags were three times their usual weight.
+    </p>
+  </div>
+</header>
+
+<main>
+
+  <section class='panel'>
+    <div class='wrap'>
+      <div class='plaque'>
+        <p class='who' id='rWho'>—</p>
+        <h3 id='rName'>—</h3>
+        <p id='rBlurb'>—</p>
+        <p class='book' id='rBook'>—</p>
+      </div>
+
+      <div class='stage'>
+        <canvas id='window' width='640' height='240' aria-label='The view from the apparatus door at night, the train running to the right. Telegraph poles go by at the true speed; the lit landmark the book times from appears ahead and passes the door; the standard with its waiting pouch shows only when it is close, and in fog hardly at all. A dot at the top left flashes at each rail joint.'></canvas>
+        <div class='hud' aria-live='off'>
+          <div><span>Clock</span><b id='hClock'>—</b></div>
+          <div><span>Rail beats</span><b id='hBeats'>—</b></div>
+          <div><span>Landmark</span><b id='hSince'>—</b></div>
+          <div id='hArmBox'><span>Next · arm</span><b><span id='hNext' style='display:inline;font:inherit;letter-spacing:0;text-transform:none;color:inherit'>—</span> · <span id='hArm' style='display:inline;font:inherit;letter-spacing:0;text-transform:none;color:inherit'>—</span></b></div>
+        </div>
+        <div class='acts'>
+          <button class='btn' type='button' id='bGo'>Start the run</button>
+          <button class='btn ghost plot' type='button' id='bArm'>Swing the arm out<small>Hangs the made-up pouch for the next standard and puts the net out (space)</small></button>
+          <button class='btn small ghost' type='button' id='bPause'>Pause</button>
+        </div>
+        <div class='sortbay'>
+          <div id='letter'></div>
+          <div id='frame'></div>
+        </div>
+        <p class='keys'>The top letter goes in the box you press (or keys 1 to 8). A letter is delivered on time only if it is in its own office&rsquo;s pouch when that pouch goes out on the arm, and the exchange is clean. Swing the arm out after the train is past the obstruction the book names, but at least 90 yards before the standard, or the arm is not home in time. You cannot see the obstruction in the dark: time it from the landmark. Some letters carry only the village, so use the list below.</p>
+      </div>
+      <div class='msg' id='msg' aria-live='polite'></div>
+
+      <div class='verdict' id='verdict' aria-live='polite'></div>
+      <div class='stage' id='reveal' style='display:none'></div>
+
+      <div class='controls' style='margin-top:18px'>
+        <button class='btn small ghost' type='button' id='bAgain' style='display:none'>Run the same night again</button>
+      </div>
+
+      <div class='stage'>
+        <h5>The frame and the apparatus book</h5>
+        <div id='book'></div>
+      </div>
+
+      <div class='rack'>
+        <div class='rack-row'>
+          <span class='rack-label'>Day</span>
+          <div class='controls'>
+            <button class='btn small ghost' id='btnDayPrev' type='button'>← Yesterday’s</button>
+            <button class='btn small ghost' id='btnDayToday' type='button'>Today’s</button>
+            <button class='btn small ghost' id='btnDayNext' type='button'>Tomorrow’s →</button>
+          </div>
+          <span class='daybar' id='dayOut'>—</span>
+        </div>
+      </div>
+      <p class='hint canvas-hint'>Every day is a different night: four lines out of London and Derby, ten years between 1903 and 1953, a week of Christmas dates, four kinds of weather, and its own speed, landmark and obstruction at all seven standards.</p>
+    </div>
+  </section>
+
+  <section class='panel alt'>
+    <div class='wrap'>
+      <h2>What is real here and what is not</h2>
+      <p class='sub'>
+        The apparatus, the way it was timed, the towns and the villages are real. The landmarks, the distances, the
+        speeds and every letter are the day&rsquo;s number.
+      </p>
+      <ol class='steps'>
+        <li>
+          <span class='step-n'>01</span>
+          <h3>The apparatus</h3>
+          <p>Mail was first exchanged at speed in 1838, and the last lineside exchange in Britain was made in 1971.
+             The pouches were heavy leather, strapped at the waist so the arm could hold them, and they hit the
+             lineside net hard enough that standing near one was forbidden.</p>
+        </li>
+        <li>
+          <span class='step-n'>02</span>
+          <h3>Timing it in the dark</h3>
+          <p>The arm could not go out early, because it would hit bridges, signals and platforms, and it could not go
+             out late. The men worked from lists of landmarks for every standard and from counting: the rail joints
+             heard in a set number of seconds give the speed in miles an hour, a trick every railwayman knew.
+             Later, lineside boards and bells warned of each standard, but fog still made it hard.</p>
+        </li>
+        <li>
+          <span class='step-n'>03</span>
+          <h3>Knowing the sorting</h3>
+          <p>A TPO sorter had to know, without looking, which office served thousands of villages along the line,
+             because the post town was often left off. Letters for further up the line were sorted on the way and
+             new pouches taken on at every standard, so the work never ran out before the terminus.</p>
+        </li>
+        <li>
+          <span class='step-n'>04</span>
+          <h3>What the page simplifies</h3>
+          <p>The run between standards is shortened to a few seconds, so the clock runs fast; only the last half-mile
+             before each standard is in true time. The speed is steady on each approach, one man does all the work,
+             and the mileages and landmarks are invented for the game, not taken from any real apparatus book.</p>
+        </li>
+      </ol>
+
+      <p class='sub afterword'>
+        Eighty-four rooms, and one number doing all the work. Today it puts a mail train on the line in Christmas week,
+        decides how fast it goes past every standard, and fills the bags.
+      </p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class='wrap'>
+    <p>Static HTML, CSS and JavaScript. No trackers, no cookies, nothing stored.</p>
+    <p class='dim'><a href='./'>Back to the front page</a></p>
+  </div>
+</footer>
+
+<script src='sorting.js'></script>
+</body>
+</html>
