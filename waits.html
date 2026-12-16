@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<title>The Waits — Drift</title>
+<meta name='description' content='Christmas week in a nineteenth-century village. Take the carol singers round by lantern light before the lamps go out, sing each house the carol it likes, and do not sing the one the neighbours have just heard.'>
+<link rel='stylesheet' href='style.css'>
+<link rel='icon' href='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%230b0f16%22/%3E%3Cpath d=%22M16 5l4 5h-8z%22 fill=%22%23a0683a%22/%3E%3Crect x=%2211%22 y=%2210%22 width=%2210%22 height=%2214%22 rx=%222%22 fill=%22%23f2d36b%22/%3E%3Crect x=%2213%22 y=%2224%22 width=%226%22 height=%223%22 fill=%22%23a0683a%22/%3E%3C/svg%3E'>
+<style>
+  .nav-inner{height:auto;min-height:56px;padding:9px 0}
+  .nav-links{flex-wrap:wrap;justify-content:flex-end}
+
+  .plaque{border:1px solid var(--line);border-radius:16px;padding:26px 28px;margin-bottom:22px;
+    background:linear-gradient(160deg,rgba(180,210,240,.12),rgba(242,211,107,.05))}
+  .plaque h3{margin:0 0 6px;font-size:1.4rem;letter-spacing:-.01em;font-family:Georgia,serif}
+  .plaque .who{margin:0 0 8px;font:600 11px/1.3 ui-monospace,Menlo,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--accent2)}
+  .plaque p{margin:14px 0 0;color:var(--dim);font-size:.95rem}
+  .plaque b{color:var(--ink);font-weight:650}
+  .plaque .book{border-left:2px solid rgba(110,180,240,.5);padding-left:14px;font-family:Georgia,serif;font-style:italic}
+  .stage{border:1px solid var(--line);border-radius:16px;padding:16px 18px;background:rgba(11,15,22,.5);margin-top:18px}
+  .stage h5{margin:16px 0 8px;font:600 .68rem ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  .stage h5:first-child{margin-top:0}
+  .hud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(14,19,27,.7);margin-top:12px}
+  .hud div{min-width:0}
+  .hud span{display:block;font:600 .6rem ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  .hud b{display:block;font:600 .86rem ui-monospace,Menlo,monospace;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hud div.alarm b{color:#ffb27a}
+  .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+  .acts .btn{padding:8px 14px;font-size:.82rem}
+  .acts .btn[disabled]{opacity:.35;cursor:not-allowed;transform:none}
+  .acts .btn.pitch{flex:1 1 140px;text-align:left;line-height:1.25}
+  .acts .btn.load{flex:1 1 80px;text-align:left;line-height:1.25}
+  .acts .btn.plot{flex:1 1 220px;text-align:left;line-height:1.25}
+  .acts .btn small{display:block;font-weight:500;opacity:.8;font-size:.74rem;margin-top:2px}
+  .acts .btn[aria-pressed=true]{border-color:#7fc4ff;color:#7fc4ff;background:rgba(127,196,255,.08)}
+  .keys{margin:10px 0 0;font-size:.8rem;color:var(--dim)}
+  .msg{margin:12px 0 0;padding:12px 16px;border-radius:12px;border:1px solid var(--line);background:rgba(11,15,22,.6);font-size:.92rem;color:var(--dim)}
+  .msg:empty{display:none}
+  .msg b{color:var(--ink)}
+  .verdict{margin:18px 0 0;padding:14px 18px;border-radius:14px;border:1px solid var(--line);font-size:.94rem;color:var(--dim)}
+  .verdict:empty{display:none}
+  .verdict p{margin:0 0 8px}
+  .verdict b{color:var(--ink)}
+  .verdict.good{border-color:rgba(100,240,200,.45);background:rgba(100,240,200,.06)}
+  .verdict.warn{border-color:rgba(255,206,106,.45);background:rgba(255,206,106,.06)}
+  #reveal p{color:var(--dim);font-size:.92rem;margin:10px 0 0}
+  .card{width:100%;border-collapse:collapse;margin-top:8px;font-size:.88rem}
+  .card td,.card th{padding:7px 8px;border-top:1px solid var(--line);color:var(--dim);vertical-align:top;text-align:left;font-weight:500}
+  .card th{font:600 .62rem ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase}
+  .card td.n{font:600 .86rem ui-monospace,Menlo,monospace;color:var(--ink);white-space:nowrap;text-align:right}
+  .card tr.tot td{color:var(--ink);font-weight:650}
+  .daybar{font-size:.9rem;color:var(--dim)}
+  .cellout{margin:8px 0 0;font:600 .78rem ui-monospace,Menlo,monospace;color:var(--dim)}
+  .plan{margin:12px 0 0;padding:10px 14px;border:1px solid rgba(127,196,255,.3);border-radius:12px;background:rgba(127,196,255,.05);font-size:.86rem;color:var(--dim)}
+  .plan b{color:#7fc4ff;font-weight:600}
+  .plan i{color:#f2d36b;font-style:normal}
+  #window{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px;background:#05070d}
+
+  #map{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px;background:#070a12;cursor:pointer;touch-action:manipulation}
+  .carols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px}
+  .carols .btn{padding:8px 10px;font-size:.8rem;text-align:left;line-height:1.2;min-width:0}
+  .carols .btn small{display:block;font-weight:500;opacity:.75;font-size:.7rem;margin-top:2px}
+  .carols .btn[disabled]{opacity:.3;cursor:not-allowed}
+  .carols:empty{display:none}
+  #notes table td button{all:unset;cursor:pointer;color:var(--ink);font-weight:650;border-bottom:1px dotted rgba(242,211,107,.6)}
+  #notes table td button:focus-visible{outline:2px solid #f2d36b;outline-offset:2px}
+  #notes tr.done td{opacity:.45}
+  #notes .fav{color:#f2d36b}
+  #notes .warm{color:#ffb27a}
+  .verse{margin:10px 0 0;font-family:Georgia,serif;font-style:italic;color:#e9e0c8}
+  @media (max-width:760px){ .hud{grid-template-columns:repeat(2,minmax(0,1fr))} }
+  @media (max-width:640px){ .nav{position:static} .wrap{padding:0 16px} .plaque{padding:20px 18px} .stage{padding:14px 12px} }
+  @media (max-width:640px){ .carols{grid-template-columns:repeat(2,minmax(0,1fr))} }
+</style>
+</head>
+<body class='plain'>
+
+<nav class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="./"><span class="dot"></span>Drift</a>
+    <div class="nav-links">
+      <a href="./">Home</a>
+      <a href="./#rooms">All rooms</a>
+    </div>
+  </div>
+</nav>
+<script src="nav.js" defer></script>
+
+<header class='page-head'>
+  <div class='wrap'>
+    <p class='kicker'>page eighty-six</p>
+    <h1>The Waits</h1>
+    <p class='lede'>
+      The Sorting Carriage brought the Christmas post up the line in the dark. Out in the villages the same nights
+      belonged to the waits: the church band and singers, with a fiddle, a bass viol, a serpent if they had one and a
+      lantern on a pole, going round every house in the parish to sing at the door. Nobody paid them to come. They were
+      paid at the door, in coppers, in shillings, in hot elder wine, and only if the lamp was still lit when they
+      got there. The leader kept a book of who liked which carol, who went to bed early, and who would ask them in.
+    </p>
+  </div>
+</header>
+
+<main>
+
+  <section class='panel'>
+    <div class='wrap'>
+      <div class='plaque'>
+        <p class='who' id='rWho'>—</p>
+        <h3 id='rName'>—</h3>
+        <p id='rBlurb'>—</p>
+        <p class='book' id='rBook'>—</p>
+      </div>
+
+      <div class='stage'>
+        <canvas id='map' width='640' height='420' aria-label='A map of the parish at night. The church is in the middle; each house is numbered, with a lit window while its lamp is still burning. The lantern shows where the waits are standing. A faint ring around a house is how far a carol sung there carries tonight. The same houses are listed as buttons in the leader’s book below the map.'></canvas>
+        <div class='hud' aria-live='off'>
+          <div><span>Clock</span><b id='hClock'>—</b></div>
+          <div id='hVoiceBox'><span>Voices</span><b id='hVoice'>—</b></div>
+          <div><span>In the box</span><b id='hPurse'>—</b></div>
+          <div><span>Doors sung</span><b id='hDoors'>—</b></div>
+        </div>
+        <div class='carols' id='carols'></div>
+        <div class='acts' id='acts'></div>
+        <p class='keys'>Tap a house on the map, or its name in the book, to walk there. At a lit door, choose the carol. A house pays double for its favourite, and half for any carol it has already heard tonight from a door within earshot. Every carol wears the voices down, and tired voices are paid less; a drink in a warm kitchen brings them back, but costs a quarter of an hour. A dark window means the lamp is out: they have gone up, and nobody knocks.</p>
+      </div>
+      <div class='msg' id='msg' aria-live='polite'></div>
+
+      <div class='verdict' id='verdict' aria-live='polite'></div>
+      <div class='stage' id='reveal' style='display:none'></div>
+
+      <div class='controls' style='margin-top:18px'>
+        <button class='btn small ghost' type='button' id='bAgain' style='display:none'>Go round again</button>
+      </div>
+
+      <div class='stage'>
+        <h5>The leader&rsquo;s book, from last Christmas</h5>
+        <div id='notes'></div>
+      </div>
+
+      <div class='rack'>
+        <div class='rack-row'>
+          <span class='rack-label'>Day</span>
+          <div class='controls'>
+            <button class='btn small ghost' id='btnDayPrev' type='button'>← Yesterday’s</button>
+            <button class='btn small ghost' id='btnDayToday' type='button'>Today’s</button>
+            <button class='btn small ghost' id='btnDayNext' type='button'>Tomorrow’s →</button>
+          </div>
+          <span class='daybar' id='dayOut'>—</span>
+        </div>
+      </div>
+      <p class='hint canvas-hint'>Every day is a different parish: ten villages from Dorset to the Dales, a year between 1820 and 1885, four kinds of weather that change how fast you walk and how far a carol carries, and eighteen doors with their own purses, bedtimes and favourites.</p>
+    </div>
+  </section>
+
+  <section class='panel alt'>
+    <div class='wrap'>
+      <h2>What is real here and what is not</h2>
+      <p class='sub'>
+        The waits, the carols and the way they were paid are real. The parish, the people in it and every coin are the day&rsquo;s number.
+      </p>
+      <ol class='steps'>
+        <li>
+          <span class='step-n'>01</span>
+          <h3>The waits</h3>
+          <p>Waits began as town watchmen who played the hours, and by the nineteenth century the word meant any band
+             going round at Christmas. In the villages it was usually the church gallery band, before the harmonium and the
+             organ replaced them, going out over several nights before Christmas and collecting for their own supper.</p>
+        </li>
+        <li>
+          <span class='step-n'>02</span>
+          <h3>The carols</h3>
+          <p>Every carol here is a real one that was sung at doors then: <i>While Shepherds Watched</i> (to a dozen local
+             tunes), <i>The First Nowell</i>, <i>God Rest You Merry</i>, <i>Christians, Awake</i> and the rest. Houses
+             really did have favourites, and singers really did avoid repeating a carol the next house had just heard
+             through the window.</p>
+        </li>
+        <li>
+          <span class='step-n'>03</span>
+          <h3>Sound and weather</h3>
+          <p>Sound carries a long way on a still, frosty night, because cold air lies under warmer air and bends it back
+             down. Falling snow deadens it. So the earshot of each door changes with the weather, and so does the pace of
+             a band walking with instruments and a lantern across the fields to the outlying farms.</p>
+        </li>
+        <li>
+          <span class='step-n'>04</span>
+          <h3>What the page simplifies</h3>
+          <p>The band walks straight across country between doors, every verse of a carol takes the same time at every
+             house, and the book from last Christmas is never wrong about a bedtime. The money is only roughly what a
+             band might have been given; nobody kept accounts like this.</p>
+        </li>
+      </ol>
+
+      <p class='sub afterword'>
+        Eighty-five rooms, and one number doing all the work. Today it lays out a parish around a church, lights a lamp in
+        every window and decides when each one goes out.
+      </p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class='wrap'>
+    <p>Static HTML, CSS and JavaScript. No trackers, no cookies, nothing stored.</p>
+    <p class='dim'><a href='./'>Back to the front page</a></p>
+  </div>
+</footer>
+
+<script src='waits.js'></script>
+</body>
+</html>
