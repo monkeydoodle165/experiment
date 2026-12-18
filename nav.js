@@ -92,7 +92,8 @@
     ["snowdrift.html", "The Snowdrift", "Two short days after the blizzard"],
     ["sorting.html", "The Sorting Carriage", "Overnight, in Christmas week"],
     ["waits.html", "The Waits", "Seven till one, in Christmas week"],
-    ["roast.html", "The Roasting Fire", "Christmas morning, until dinner"]
+    ["roast.html", "The Roasting Fire", "Christmas morning, until dinner"],
+    ["pantomime.html", "The Transformation Scene", "Boxing Night, forty-four bars"]
   ];
 
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
