@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<title>The Curling Pond — Drift</title>
+<meta name='description' content='A hard frost between Christmas and New Year on a Scottish loch. Throw for the club’s points medal: draw, guard, strike, raise, chap and lie, and wick in off another stone, on ice that is keen or dull as the day decides.'>
+<link rel='stylesheet' href='style.css'>
+<link rel='icon' href='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%23dfeaf2%22/%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2212%22 fill=%22none%22 stroke=%22%23b23a48%22 stroke-width=%223%22/%3E%3Ccircle cx=%2216%22 cy=%2218%22 r=%226%22 fill=%22%235b6470%22/%3E%3Crect x=%2213%22 y=%2210%22 width=%226%22 height=%224%22 rx=%221%22 fill=%22%23222%22/%3E%3C/svg%3E'>
+<style>
+  .nav-inner{height:auto;min-height:56px;padding:9px 0}
+  .nav-links{flex-wrap:wrap;justify-content:flex-end}
+
+  .plaque{border:1px solid var(--line);border-radius:16px;padding:26px 28px;margin-bottom:22px;
+    background:linear-gradient(160deg,rgba(150,200,240,.12),rgba(178,58,72,.06))}
+  .plaque h3{margin:0 0 6px;font-size:1.4rem;letter-spacing:-.01em;font-family:Georgia,serif}
+  .plaque .who{margin:0 0 8px;font:600 11px/1.3 ui-monospace,Menlo,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--accent2)}
+  .plaque p{margin:14px 0 0;color:var(--dim);font-size:.95rem}
+  .plaque b{color:var(--ink);font-weight:650}
+  .plaque .book{border-left:2px solid rgba(160,205,240,.5);padding-left:14px;font-family:Georgia,serif;font-style:italic}
+  .crews{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:14px}
+  .crew{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:rgba(14,19,27,.6);font-size:.82rem;color:var(--dim)}
+  .crew b{display:block;font:600 .64rem ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:#a8d4f5;margin-bottom:2px}
+  .stage{border:1px solid var(--line);border-radius:16px;padding:16px 18px;background:rgba(11,15,22,.5);margin-top:18px}
+  .stage h5{margin:16px 0 8px;font:600 .68rem ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  .stage h5:first-child{margin-top:0}
+  #ice{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px;background:#cfdde8;touch-action:none;cursor:crosshair}
+  .hud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(14,19,27,.7);margin-top:12px}
+  .hud div{min-width:0}
+  .hud span{display:block;font:600 .6rem ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  .hud b{display:block;font:600 .86rem ui-monospace,Menlo,monospace;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ctl{display:grid;grid-template-columns:1.4fr 1fr;gap:12px;margin-top:12px}
+  .ctl .box{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:rgba(14,19,27,.5)}
+  .ctl .box > span{display:block;font:600 .6rem ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-bottom:6px}
+  .ctl input[type=range]{width:100%;accent-color:#b23a48}
+  .ctl .out{font:600 .84rem ui-monospace,Menlo,monospace;color:var(--ink);margin-top:4px}
+  .ctl .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .ctl .btn{padding:8px 12px;font-size:.84rem}
+  .btn[aria-pressed=true]{background:var(--accent);color:#0b0f16;border-color:transparent}
+  .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:stretch}
+  .acts .btn{padding:10px 16px;font-size:.9rem}
+  .acts .btn.big{flex:1 1 180px;padding:16px 18px;font-size:1.02rem;text-align:left;line-height:1.25;user-select:none;-webkit-user-select:none}
+  .acts .btn.big small{display:block;font-weight:500;opacity:.8;font-size:.74rem;margin-top:2px}
+  .acts .btn.big.sweeping{background:#a8d4f5;color:#0b0f16}
+  .stage button.btn:disabled{opacity:.35;cursor:not-allowed;transform:none}
+  .acts label{display:inline-flex;align-items:center;gap:6px;font-size:.84rem;color:var(--dim);cursor:pointer}
+  .keys{margin:10px 0 0;font-size:.8rem;color:var(--dim)}
+  .msg{margin:12px 0 0;padding:12px 16px;border-radius:12px;border:1px solid var(--line);background:rgba(11,15,22,.6);font-size:.92rem;color:var(--dim)}
+  .msg:empty{display:none}
+  .msg b{color:var(--ink)}
+  .verdict{margin:18px 0 0;padding:14px 18px;border-radius:14px;border:1px solid var(--line);font-size:.94rem;color:var(--dim)}
+  .verdict:empty{display:none}
+  .verdict p{margin:0 0 8px}
+  .verdict b{color:var(--ink)}
+  .verdict.good{border-color:rgba(100,240,200,.45);background:rgba(100,240,200,.06)}
+  .verdict.warn{border-color:rgba(255,206,106,.45);background:rgba(255,206,106,.06)}
+  #reveal p{color:var(--dim);font-size:.92rem;margin:10px 0 0}
+  .card{width:100%;border-collapse:collapse;margin-top:8px;font-size:.86rem}
+  .card td,.card th{padding:7px 8px;border-top:1px solid var(--line);color:var(--dim);vertical-align:top;text-align:left;font-weight:500}
+  .card th{font:600 .62rem ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase}
+  .card td.n{font:600 .82rem ui-monospace,Menlo,monospace;color:var(--ink);white-space:nowrap;text-align:right}
+  .card td.g2{color:#64f0c8}.card td.g1{color:#f2d36b}.card td.g0{color:#ff7a8a}
+  .tablewrap{overflow-x:auto}
+  #tracks{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px;margin-top:8px;background:#cfdde8}
+  .daybar{font-size:.9rem;color:var(--dim)}
+  @media (max-width:760px){ .hud{grid-template-columns:repeat(2,minmax(0,1fr))} .ctl{grid-template-columns:1fr} }
+  @media (max-width:640px){ .nav{position:static} .wrap{padding:0 16px} .plaque{padding:20px 18px} .stage{padding:14px 12px} }
+</style>
+</head>
+<body class='plain'>
+
+<nav class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="./"><span class="dot"></span>Drift</a>
+    <div class="nav-links">
+      <a href="./">Home</a>
+      <a href="./#rooms">All rooms</a>
+    </div>
+  </div>
+</nav>
+<script src="nav.js" defer></script>
+
+<header class='page-head'>
+  <div class='wrap'>
+    <p class='kicker'>page eighty-nine</p>
+    <h1>The Curling Pond</h1>
+    <p class='lede'>
+      The pantomime has closed for the night, and in the week between Christmas and New Year the frost has held. In
+      Scotland that meant one thing: the loch would bear, the parish would turn out with brooms and stones, and the
+      curling club would play for its points medal. No teams, no opponents. One curler, two stones, a row of set
+      shots laid out by the umpire, and ice that is keen or dull, straight or biased, depending on what the night
+      did to it.
+    </p>
+  </div>
+</header>
+
+<main>
+
+  <section class='panel'>
+    <div class='wrap'>
+      <div class='plaque'>
+        <p class='who' id='pWho'>—</p>
+        <h3 id='pName'>—</h3>
+        <p id='pBlurb'>—</p>
+        <p class='book' id='pBook'>—</p>
+        <div class='crews' id='crews'></div>
+      </div>
+
+      <div class='stage'>
+        <canvas id='ice' width='760' height='480' aria-label='The rink seen from above. The top strip shows the whole length of ice from the crampit to the far tee. The larger view below shows the last thirty feet: the hog score, the house with its seven-foot and four-foot rings, the tee, any stones the umpire has set down, and the skip’s broom, which you place by clicking.'></canvas>
+        <div class='hud' aria-live='off'>
+          <div><span>Shot</span><b id='hShot'>—</b></div>
+          <div><span>Stone</span><b id='hSpeed'>—</b></div>
+          <div><span>Swept</span><b id='hSwept'>—</b></div>
+          <div><span>Points</span><b id='hScore'>—</b></div>
+        </div>
+        <div class='ctl'>
+          <div class='box'>
+            <span>Weight</span>
+            <input type='range' id='rWeight' min='0' max='1000' value='266' aria-label='Weight of the throw'>
+            <div class='out' id='oWeight'>—</div>
+          </div>
+          <div class='box'>
+            <span>Handle and broom</span>
+            <div class='row'>
+              <button class='btn ghost' type='button' id='bIn' aria-pressed='true'>In-hand ↷</button>
+              <button class='btn ghost' type='button' id='bOut' aria-pressed='false'>Out-hand ↶</button>
+            </div>
+            <div class='row' style='margin-top:6px'>
+              <button class='btn ghost' type='button' id='bLeft' aria-label='Move the broom left'>←</button>
+              <button class='btn ghost' type='button' id='bRight' aria-label='Move the broom right'>→</button>
+              <span class='out' id='oBroom'>—</span>
+            </div>
+          </div>
+        </div>
+        <div class='acts'>
+          <button class='btn big' type='button' id='bThrow'>Throw <small>deliver the stone at the broom · enter</small></button>
+          <button class='btn big ghost' type='button' id='bSweep' disabled>Sweep <small>hold to soop it on · space</small></button>
+        </div>
+        <div class='acts'>
+          <button class='btn' type='button' id='bNext' disabled>Next shot →</button>
+          <label><input type='checkbox' id='cSound' checked> The roar of the ice</label>
+        </div>
+        <p class='keys'>Click the lower view to put the skip’s broom down, or use the arrows. The stone leaves the crampit straight at the broom and then draws off it: <b>in-hand</b> stones curl to the right as you look up the ice, <b>out-hand</b> to the left, and they curl most as they die. Sweeping makes a stone run farther and straighter, and only works until it reaches the tee. The weight scale is reckoned for middling ice; today’s may be keener or duller, so the first stone is a trial, and it does not count. Time on the ice runs two and a half times faster than life.</p>
+      </div>
+      <div class='msg' id='msg' aria-live='polite'></div>
+
+      <div class='verdict' id='verdict' aria-live='polite'></div>
+      <div class='stage' id='reveal' style='display:none'></div>
+
+      <div class='controls' style='margin-top:18px'>
+        <button class='btn small ghost' type='button' id='bAgain' style='display:none'>Play for the medal again</button>
+      </div>
+
+      <div class='rack'>
+        <div class='rack-row'>
+          <span class='rack-label'>Day</span>
+          <div class='controls'>
+            <button class='btn small ghost' id='btnDayPrev' type='button'>← Yesterday’s</button>
+            <button class='btn small ghost' id='btnDayToday' type='button'>Today’s</button>
+            <button class='btn small ghost' id='btnDayNext' type='button'>Tomorrow’s →</button>
+          </div>
+          <span class='daybar' id='dayOut'>—</span>
+        </div>
+      </div>
+      <p class='hint canvas-hint'>Every day is a different frost: six lochs from Duddingston to Lochmaben, ice that runs keen or drags, a bias that leans every stone toward one bank, a draw that is strong or slight, and stones set down by the umpire on one side or the other.</p>
+    </div>
+  </section>
+
+  <section class='panel alt'>
+    <div class='wrap'>
+      <h2>What is real here and what is not</h2>
+      <p class='sub'>
+        The crampit, the hog score, the tee, the brooms and the points game are real. The loch, the frost and the bias are the day&rsquo;s number.
+      </p>
+      <ol class='steps'>
+        <li>
+          <span class='step-n'>01</span>
+          <h3>The roaring game</h3>
+          <p>Curling on outdoor lochs and ponds was the Scottish winter game for three centuries. Clubs were parish
+             affairs, minister, laird and ploughman on the same rink, and the stones made a low roar on clear ice that
+             could be heard across the valley. In 1838 the clubs came together in the Grand Caledonian Curling Club,
+             Royal from 1843, which set the rules and the size of the rink.</p>
+        </li>
+        <li>
+          <span class='step-n'>02</span>
+          <h3>Points</h3>
+          <p>Most curling is four against four, but many clubs also played for a points medal, where each curler
+             threw alone at a series of set positions laid out on the ice and scored for each shot made: drawing to
+             the tee, guarding it, striking a stone off it, raising one up into the house, chapping a stone out and
+             lying in its place, and wicking in off another stone at an angle. It was the club&rsquo;s test of skill
+             rather than of luck.</p>
+        </li>
+        <li>
+          <span class='step-n'>03</span>
+          <h3>Ice, draw and bias</h3>
+          <p>Natural ice was never the same two days running. Hard frost made it keen and fast; a soft morning or a
+             skin of snow made it dull, and every stone came up short. The draw (the curl) varied with the surface,
+             and most lochs had a bias, a slight fall or a habit of the wind that pushed every stone toward one bank.
+             Sweeping, or sooping, with besoms of broom melted a film in front of the stone and carried it on.</p>
+        </li>
+        <li>
+          <span class='step-n'>04</span>
+          <h3>What the page simplifies</h3>
+          <p>The shots and their scoring here are this page&rsquo;s own arrangement after the pattern of the points
+             game, two stones at each of six shots rather than four at eight or nine. Stones collide as equal smooth
+             discs, curl by a simple rule, and every stretch of the ice is the same. Nobody falls over.</p>
+        </li>
+      </ol>
+      <p class='sub afterword'>
+        Eighty-eight rooms, and one number doing all the work. This morning it freezes a loch, sweeps the snow off it
+        and tilts it, very slightly, toward one bank.
+      </p>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class='wrap'>
+    <p>Static HTML, CSS and JavaScript. No trackers, no cookies, nothing stored.</p>
+    <p class='dim'><a href='./'>Back to the front page</a></p>
+  </div>
+</footer>
+<script src='curling.js'></script>
+</body>
+</html>
