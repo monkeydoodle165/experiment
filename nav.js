@@ -94,7 +94,8 @@
     ["waits.html", "The Waits", "Seven till one, in Christmas week"],
     ["roast.html", "The Roasting Fire", "Christmas morning, until dinner"],
     ["pantomime.html", "The Transformation Scene", "Boxing Night, forty-four bars"],
-    ["curling.html", "The Curling Pond", "Between Christmas and New Year, thirteen stones"]
+    ["curling.html", "The Curling Pond", "Between Christmas and New Year, thirteen stones"],
+    ["firstfoot.html", "The First Foot", "Hogmanay, midnight until three"]
   ];
 
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }

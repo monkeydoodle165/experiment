@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<title>The First Foot — Drift</title>
+<meta name='description' content='Hogmanay in a Scottish burgh. Pack a basket before the bells, then race the cousins and neighbours to be the first foot over as many doors as you can.'>
+<link rel='stylesheet' href='style.css'>
+<link rel='icon' href='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%230a1120%22/%3E%3Cpath d=%22M6 26V14l10-8 10 8v12z%22 fill=%22%232a3445%22/%3E%3Crect x=%2211%22 y=%2216%22 width=%2210%22 height=%2210%22 fill=%22%23ffd56a%22/%3E%3C/svg%3E'>
+<style>
+  .nav-inner{height:auto;min-height:56px;padding:9px 0}
+  .nav-links{flex-wrap:wrap;justify-content:flex-end}
+
+  .plaque{border:1px solid var(--line);border-radius:16px;padding:26px 28px;margin-bottom:22px;
+    background:linear-gradient(160deg,rgba(120,160,220,.12),rgba(255,213,106,.05))}
+  .plaque h3{margin:0 0 6px;font-size:1.4rem;letter-spacing:-.01em;font-family:Georgia,serif}
+  .plaque .who{margin:0 0 8px;font:600 11px/1.3 ui-monospace,Menlo,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--accent2)}
+  .plaque p{margin:14px 0 0;color:var(--dim);font-size:.95rem}
+  .plaque b{color:var(--ink);font-weight:650}
+  .plaque .book{border-left:2px solid rgba(242,211,107,.5);padding-left:14px;font-family:Georgia,serif;font-style:italic}
+  .crews{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:14px}
+  .crew{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:rgba(14,19,27,.6);font-size:.82rem;color:var(--dim)}
+  .crew b{display:block;font:600 .64rem ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:#f2d36b;margin-bottom:2px}
+  .stage{border:1px solid var(--line);border-radius:16px;padding:16px 18px;background:rgba(11,15,22,.5);margin-top:18px}
+  .stage h5{margin:16px 0 8px;font:600 .68rem ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  .stage h5:first-child{margin-top:0}
+  #town{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px;background:#0a1120;touch-action:manipulation;cursor:pointer}
+  .hud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(14,19,27,.7);margin-top:12px}
+  .hud div{min-width:0}
+  .hud span{display:block;font:600 .6rem ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  .hud b{display:block;font:600 .86rem ui-monospace,Menlo,monospace;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hud div.warned b{color:#64f0c8}
+  .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:stretch}
+  .acts .btn{padding:10px 16px;font-size:.9rem}
+  .acts .btn.big{flex:1 1 180px;padding:16px 18px;font-size:1.02rem;text-align:left;line-height:1.25}
+  .acts .btn.big small{display:block;font-weight:500;opacity:.8;font-size:.74rem;margin-top:2px}
+  .stage button.btn:disabled{opacity:.35;cursor:not-allowed;transform:none}
+  .acts label{display:inline-flex;align-items:center;gap:6px;font-size:.84rem;color:var(--dim);cursor:pointer}
+  .keys{margin:10px 0 0;font-size:.8rem;color:var(--dim)}
+  .msg{margin:12px 0 0;padding:12px 16px;border-radius:12px;border:1px solid var(--line);background:rgba(11,15,22,.6);font-size:.92rem;color:var(--dim)}
+  .msg:empty{display:none}
+  .msg b{color:var(--ink)}
+  .verdict{margin:18px 0 0;padding:14px 18px;border-radius:14px;border:1px solid var(--line);font-size:.94rem;color:var(--dim)}
+  .verdict:empty{display:none}
+  .verdict p{margin:0 0 8px}
+  .verdict b{color:var(--ink)}
+  .verdict.good{border-color:rgba(100,240,200,.45);background:rgba(100,240,200,.06)}
+  .verdict.warn{border-color:rgba(255,206,106,.45);background:rgba(255,206,106,.06)}
+  #reveal p{color:var(--dim);font-size:.92rem;margin:10px 0 0}
+  .card{width:100%;border-collapse:collapse;margin-top:8px;font-size:.86rem}
+  .card td,.card th{padding:7px 8px;border-top:1px solid var(--line);color:var(--dim);vertical-align:top;text-align:left;font-weight:500}
+  .card th{font:600 .62rem ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase}
+  .card td.n{font:600 .82rem ui-monospace,Menlo,monospace;color:var(--ink);white-space:nowrap;text-align:right}
+  .card td.g3{color:#64f0c8}.card td.g2{color:#f2d36b}.card td.g1{color:#ffb27a}.card td.g0{color:#ff7a8a}
+  .tablewrap{overflow-x:auto}
+  #chart{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px;margin-top:8px;background:#0b0f16}
+  .daybar{font-size:.9rem;color:var(--dim)}
+  @media (max-width:760px){ .hud{grid-template-columns:repeat(2,minmax(0,1fr))} }
+  @media (max-width:640px){ .nav{position:static} .wrap{padding:0 16px} .plaque{padding:20px 18px} .stage{padding:14px 12px} }
+  .crew i{display:block;margin-top:4px;color:#ffcf70;font-style:normal}
+  .pack{display:grid;gap:8px}
+  .packrow{display:grid;grid-template-columns:1fr auto 2.2em auto;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:rgba(14,19,27,.6)}
+  .packrow b{display:block;color:var(--ink);font-size:.92rem}
+  .packrow small{display:block;color:var(--dim);font-size:.78rem}
+  .packrow output{text-align:center;font:600 1rem ui-monospace,Menlo,monospace;color:#ffd56a}
+  .doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+  .door{text-align:left;line-height:1.25}
+  .door b{display:block}.door small{display:block;opacity:.75;font-weight:500}
+  .gifts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .gifts small{opacity:.7;font-weight:500}
+  .door-say{margin:0;color:var(--dim);font-size:.94rem}
+  #panel{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:rgba(14,19,27,.5)}
+  #panel h5{margin:0 0 10px}
+</style>
+</head>
+<body class='plain'>
+
+<nav class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="./"><span class="dot"></span>Drift</a>
+    <div class="nav-links">
+      <a href="./">Home</a>
+      <a href="./#rooms">All rooms</a>
+    </div>
+  </div>
+</nav>
+<script src="nav.js" defer></script>
+
+<header class='page-head'>
+  <div class='wrap'>
+    <p class='kicker'>page ninety</p>
+    <h1>The First Foot</h1>
+    <p class='lede'>
+      The curling stopped when the light went; the frost held, and the year ran out. In Scotland the new year was the
+      feast that mattered, and the luck of every house for the next twelve months depended on who crossed its step
+      first after the bells. Best of all was a dark-haired stranger carrying coal, salt and something to eat and drink.
+      Tonight that is you, and every household you reach first is also expecting somebody else.
+    </p>
+  </div>
+</header>
+
+<main>
+
+  <section class='panel'>
+    <div class='wrap'>
+      <div class='plaque'>
+        <p class='who' id='pWho'>—</p>
+        <h3 id='pName'>—</h3>
+        <p id='pBlurb'>—</p>
+        <div class='crews' id='crews'></div>
+      </div>
+
+      <div class='stage'>
+        <canvas id='town' width='640' height='440' aria-label='A plan of the town at night under snow: the High Street running across the middle with wynds and closes off it, the Cross in the centre, and nine lit houses. A small figure with a lantern walks the streets. The time is shown in the corner.'></canvas>
+        <div class='hud' aria-live='off'>
+          <div><span>Time</span><b id='hTime'>—</b></div>
+          <div><span>Drams taken</span><b id='hDrams'>—</b></div>
+          <div><span>Basket</span><b id='hBasket'>—</b></div>
+          <div><span>Luck let in</span><b id='hLuck'>—</b></div>
+        </div>
+        <div id='panel' aria-live='polite'></div>
+        <div class='acts'>
+          <label><input type='checkbox' id='cSound' checked> The bells</label>
+        </div>
+        <p class='keys'>Each household tells you what it hopes for and when it expects someone else. Reach a door before its rival and you are the first foot: one luck for the step, one more for every gift it wished for, two lost for a gift it will not have, and one lost if you came without coal. Every house but one pours you a dram, and refusing costs a luck; every dram makes the streets longer, and at seven you will not be going home. Coal is heavy. The night ends at three.</p>
+      </div>
+      <div class='msg' id='msg' aria-live='polite'></div>
+
+      <div class='verdict' id='verdict' aria-live='polite'></div>
+      <div class='stage' id='reveal' style='display:none'></div>
+
+      <div class='controls' style='margin-top:18px'>
+        <button class='btn small ghost' type='button' id='bAgain' style='display:none'>Same night again</button>
+      </div>
+
+      <div class='rack'>
+        <div class='rack-row'>
+          <span class='rack-label'>Day</span>
+          <div class='controls'>
+            <button class='btn small ghost' id='btnDayPrev' type='button'>← Yesterday’s</button>
+            <button class='btn small ghost' id='btnDayToday' type='button'>Today’s</button>
+            <button class='btn small ghost' id='btnDayNext' type='button'>Tomorrow’s →</button>
+          </div>
+          <span class='daybar' id='dayOut'>—</span>
+        </div>
+      </div>
+      <p class='hint canvas-hint'>Every day is a different Hogmanay: eight burghs from Dumfries to Elgin, a new tangle of wynds, a different depth of snow, nine households drawn from a dozen, and cousins, sweeps and beadles who each keep their own time.</p>
+    </div>
+  </section>
+
+  <section class='panel alt'>
+    <div class='wrap'>
+      <h2>What is real here and what is not</h2>
+      <p class='sub'>
+        The custom and the gifts are real. The town, the households and their clocks are the day&rsquo;s number.
+      </p>
+      <ol class='steps'>
+        <li>
+          <span class='step-n'>01</span>
+          <h3>Hogmanay</h3>
+          <p>After the Reformation the Kirk discouraged Christmas, and for three centuries most Scots worked through it.
+             The midwinter holiday moved to the turn of the year: crowds at the Tron or the Cross for the bells, then
+             the whole town out in the streets visiting until morning.</p>
+        </li>
+        <li>
+          <span class='step-n'>02</span>
+          <h3>The first foot</h3>
+          <p>The first person over the threshold after midnight carried the house&rsquo;s luck for the year. A tall,
+             dark man was the ideal; a fair or red-haired one, a woman, a doctor or a minister were thought unlucky in
+             various places, and households sometimes arranged a suitable first foot in advance to be safe.</p>
+        </li>
+        <li>
+          <span class='step-n'>03</span>
+          <h3>What he carried</h3>
+          <p>Coal for warmth, salt, shortbread or black bun so the house would not go hungry, and a bottle, from which
+             he poured for the household and they in turn poured for him. Arriving empty-handed was worse than not
+             arriving at all. In fishing towns salt and herring mattered more; in some places a sprig of something green.</p>
+        </li>
+        <li>
+          <span class='step-n'>04</span>
+          <h3>What the page simplifies</h3>
+          <p>Luck is a number here, and every household agrees on what it wants. Real first-footing went on for days, not
+             three hours, the rivals were usually relations who were welcome anyway, and a man with seven drams in him
+             was by no means guaranteed a box bed.</p>
+        </li>
+      </ol>
+
+      <p class='sub afterword'>
+        Eighty-nine rooms, and one number doing all the work. Tonight it lays the snow, lights nine windows and decides
+        exactly when the cousin from Leith will knock.
+      </p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class='wrap'>
+    <p>Static HTML, CSS and JavaScript. No trackers, no cookies, nothing stored.</p>
+    <p class='dim'><a href='./'>Back to the front page</a></p>
+  </div>
+</footer>
+
+<script src='firstfoot.js'></script>
+</body>
+</html>
