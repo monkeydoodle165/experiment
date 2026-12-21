@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<title>The Roof-Box — Drift</title>
+<meta name='description' content='Midwinter, five thousand years ago. Watch the autumn dawns, guess where the solstice sun will rise, and lay a stone passage so its first light reaches the back of the chamber.'>
+<link rel='stylesheet' href='style.css'>
+<link rel='icon' href='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%230b0f1a%22/%3E%3Cpath d=%22M2 24Q16 8 30 24z%22 fill=%22%23394355%22/%3E%3Cpath d=%22M5 22L27 17v2L5 23z%22 fill=%22%23ffd56a%22/%3E%3C/svg%3E'>
+<style>
+  .nav-inner{height:auto;min-height:56px;padding:9px 0}
+  .nav-links{flex-wrap:wrap;justify-content:flex-end}
+  .plaque{border:1px solid var(--line);border-radius:16px;padding:26px 28px;margin-bottom:22px;
+    background:linear-gradient(160deg,rgba(255,180,90,.10),rgba(120,160,220,.06))}
+  .plaque h3{margin:0 0 6px;font-size:1.4rem;letter-spacing:-.01em;font-family:Georgia,serif}
+  .plaque .who{margin:0 0 8px;font:600 11px/1.3 ui-monospace,Menlo,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--accent2)}
+  .plaque p{margin:14px 0 0;color:var(--dim);font-size:.95rem}
+  .plaque b{color:var(--ink);font-weight:650}
+  .crews{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:14px}
+  .crew{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:rgba(14,19,27,.6);font-size:.82rem;color:var(--dim)}
+  .crew b{display:block;font:600 .64rem ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:#f2d36b;margin-bottom:2px}
+  .stage{border:1px solid var(--line);border-radius:16px;padding:16px 18px;background:rgba(11,15,22,.5);margin-top:18px}
+  .stage h5{margin:16px 0 8px;font:600 .68rem ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  .stage h5:first-child{margin-top:0}
+  canvas.view{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px;background:#0b0f1a}
+  .hud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(14,19,27,.7);margin-top:12px}
+  .hud div{min-width:0}
+  .hud span{display:block;font:600 .6rem ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  .hud b{display:block;font:600 .86rem ui-monospace,Menlo,monospace;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hud div.lit b{color:#ffd56a}
+  .sliders{display:grid;gap:10px;margin-top:12px}
+  .srow{display:grid;grid-template-columns:9em 1fr 6.5em;gap:10px;align-items:center;font-size:.88rem;color:var(--dim)}
+  .srow output{font:600 .9rem ui-monospace,Menlo,monospace;color:#ffd56a;text-align:right}
+  .srow input{width:100%}
+  .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:stretch}
+  .acts .btn.big{flex:1 1 220px;padding:16px 18px;font-size:1.02rem;text-align:left;line-height:1.25}
+  .acts .btn.big small{display:block;font-weight:500;opacity:.8;font-size:.74rem;margin-top:2px}
+  .stage button.btn:disabled{opacity:.35;cursor:not-allowed;transform:none}
+  .keys{margin:10px 0 0;font-size:.8rem;color:var(--dim)}
+  .msg{margin:12px 0 0;padding:12px 16px;border-radius:12px;border:1px solid var(--line);background:rgba(11,15,22,.6);font-size:.92rem;color:var(--dim)}
+  .msg:empty{display:none}
+  .msg b{color:var(--ink)}
+  .verdict{margin:18px 0 0;padding:14px 18px;border-radius:14px;border:1px solid var(--line);font-size:.94rem;color:var(--dim)}
+  .verdict:empty{display:none}
+  .verdict p{margin:0 0 8px}
+  .verdict b{color:var(--ink)}
+  .verdict.good{border-color:rgba(255,213,106,.5);background:rgba(255,213,106,.07)}
+  .verdict.warn{border-color:rgba(160,170,190,.4);background:rgba(160,170,190,.05)}
+  #reveal p{color:var(--dim);font-size:.92rem;margin:10px 0 0}
+  .daybar{font-size:.9rem;color:var(--dim)}
+  @media (max-width:760px){ .hud{grid-template-columns:repeat(2,minmax(0,1fr))} }
+  @media (max-width:640px){ .nav{position:static} .wrap{padding:0 16px} .plaque{padding:20px 18px} .stage{padding:14px 12px} .srow{grid-template-columns:1fr 5.5em} .srow span{grid-column:1/-1} }
+</style>
+</head>
+<body class='plain'>
+
+<nav class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="./"><span class="dot"></span>Drift</a>
+    <div class="nav-links">
+      <a href="./">Home</a>
+      <a href="./#rooms">All rooms</a>
+    </div>
+  </div>
+</nav>
+<script src="nav.js" defer></script>
+
+<header class='page-head'>
+  <div class='wrap'>
+    <p class='kicker'>page ninety-one</p>
+    <h1>The Roof-Box</h1>
+    <p class='lede'>
+      Before the curling, before the pantomime, before Christmas had been thought of, the shortest day was already
+      being marked in stone. Five thousand years ago farmers on the Atlantic edge of Europe built long passages into
+      great mounds and aimed some of them at the midwinter sunrise, so that for a few minutes on the darkest morning
+      of the year a beam crept along the floor and lit the chamber at the back. This time you are laying the stones.
+    </p>
+  </div>
+</header>
+
+<main>
+
+  <section class='panel'>
+    <div class='wrap'>
+      <div class='plaque'>
+        <p class='who' id='pWho'>—</p>
+        <h3 id='pName'>—</h3>
+        <p id='pBlurb'>—</p>
+        <div class='crews' id='facts'></div>
+      </div>
+
+      <div class='stage'>
+        <h5>The eastern skyline from the mound, with every dawn you saw</h5>
+        <canvas id='sky' class='view' width='640' height='430' aria-label='The south-eastern horizon seen from the mound. Small stakes mark where the sun rose on each clear morning of the autumn, with the sun’s climbing track drawn faintly from each. A golden rectangle shows the patch of sky the passage can see. Below are a side section and a plan of the passage and chamber.'></canvas>
+        <div class='hud' aria-live='off'>
+          <div><span>Morning</span><b id='hDay'>—</b></div>
+          <div><span>Sun time</span><b id='hTime'>—</b></div>
+          <div id='hLitBox'><span>Light in the chamber</span><b id='hLit'>—</b></div>
+          <div><span>Capstones on</span><b id='hDead'>—</b></div>
+        </div>
+        <div class='sliders'>
+          <div class='srow'><span>Passage bearing</span><input type='range' id='sBear' min='-100' max='100' step='1' value='0' aria-label='Passage bearing'><output id='oBear'>—</output></div>
+          <div class='srow'><span>Floor rise to chamber</span><input type='range' id='sRise' min='0' max='300' step='5' value='120' aria-label='Floor rise'><output id='oRise'>—</output></div>
+        </div>
+        <div class='acts'>
+          <button class='btn big' type='button' id='bBuild'>Lay the capstones and wait for midwinter<small>The passage is fixed from then on.</small></button>
+          <button class='btn ghost' type='button' id='bReplay' style='display:none'>Watch the dawn again</button>
+          <button class='btn ghost' type='button' id='bAgain' style='display:none'>Rebuild from the same autumn</button>
+        </div>
+        <p class='keys'>The rectangle is what the passage sees: light can only pass through the slot of the roof-box above the entrance and out through the low mouth of the chamber, so it must come from inside that patch of sky. Turn the passage to move it sideways; raise the chamber floor to bring it down nearer the skyline. The sun stops in its tracks around midwinter. It does not stop at once.</p>
+      </div>
+      <div class='msg' id='msg' aria-live='polite'></div>
+
+      <div class='stage'>
+        <h5>Where the sun came up, morning by morning</h5>
+        <canvas id='chart' class='view' width='640' height='220' aria-label='A chart of sunrise bearing against days before midwinter. Dots mark the clear mornings you saw; cloudy mornings are blank.'></canvas>
+      </div>
+
+      <div class='verdict' id='verdict' aria-live='polite'></div>
+      <div class='stage' id='reveal' style='display:none'></div>
+
+      <div class='rack'>
+        <div class='rack-row'>
+          <span class='rack-label'>Day</span>
+          <div class='controls'>
+            <button class='btn small ghost' id='btnDayPrev' type='button'>← Yesterday’s</button>
+            <button class='btn small ghost' id='btnDayToday' type='button'>Today’s</button>
+            <button class='btn small ghost' id='btnDayNext' type='button'>Tomorrow’s →</button>
+          </div>
+          <span class='daybar' id='dayOut'>—</span>
+        </div>
+      </div>
+      <p class='hint canvas-hint'>Every day is a different mound: seven landscapes from the Gulf of Morbihan to Orkney, a new skyline of hills, a new passage length, and an autumn whose cloud lets you see some dawns and not others.</p>
+    </div>
+  </section>
+
+  <section class='panel alt'>
+    <div class='wrap'>
+      <h2>What is real here and what is not</h2>
+      <p class='sub'>
+        The astronomy is real and calculated for the age. The mounds, the hills and the weather are the day&rsquo;s number.
+      </p>
+      <ol class='steps'>
+        <li>
+          <span class='step-n'>01</span>
+          <h3>Solstice means the sun stands still</h3>
+          <p>Through the autumn the sunrise walks south along the skyline by nearly a degree a day. Close to
+             midwinter it slows, and for a week or so it barely moves at all before turning back. A builder who only
+             watched the October dawns would aim well short; one who could see the last fortnight would hardly miss.</p>
+        </li>
+        <li>
+          <span class='step-n'>02</span>
+          <h3>The roof-box</h3>
+          <p>At Newgrange in the Boyne valley, built around 3200 BC, light enters not through the doorway but through
+             a stone slot above it. The passage floor climbs about two metres towards the chamber, so the beam only
+             reaches the back when the sun is a hair above the hills. On a clear midwinter morning it lasts about
+             seventeen minutes.</p>
+        </li>
+        <li>
+          <span class='step-n'>03</span>
+          <h3>The sky five thousand years ago</h3>
+          <p>The Earth&rsquo;s tilt was a little steeper then, about 24.0&deg; instead of 23.4&deg;, so the midwinter
+             sun rose a degree or so further south than it does now. The page uses the older value, adds the bending
+             of light near the horizon, and works the sun out minute by minute for the mound&rsquo;s latitude.</p>
+        </li>
+        <li>
+          <span class='step-n'>04</span>
+          <h3>What the page simplifies</h3>
+          <p>Real passages bend, and the builders could not have drawn a chart of bearings. Most sites here are
+             invented mounds in real landscapes; several of the famous tombs in Orkney and the Highlands face the
+             midwinter <em>sunset</em>, not the sunrise. And the solstice morning is always clear here, which in
+             Ireland in December it very often was not.</p>
+        </li>
+      </ol>
+
+      <p class='sub afterword'>
+        Ninety rooms, and one number doing all the work. Today, on the shortest day, it raises a ridge of hills,
+        draws the autumn cloud across the dawns, and hides the one sunrise that matters.
+      </p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class='wrap'>
+    <p>Static HTML, CSS and JavaScript. No trackers, no cookies, nothing stored.</p>
+    <p class='dim'><a href='./'>Back to the front page</a></p>
+  </div>
+</footer>
+
+<script src='roofbox.js'></script>
+</body>
+</html>
