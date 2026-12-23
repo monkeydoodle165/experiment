@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<title>The Snow Crystal — Drift</title>
+<meta name='description' content='A snowstorm in Christmas week, a black board and a camera on a microscope. Every crystal is grown by the conditions of the cloud it fell through; catch one, focus it and expose a plate before it sublimates away.'>
+<link rel='stylesheet' href='style.css'>
+<link rel='icon' href='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%23050608%22/%3E%3Cg stroke=%22%23e4ecff%22 stroke-width=%222%22 stroke-linecap=%22round%22%3E%3Cpath d=%22M16 4v24M5.6 10l20.8 12M5.6 22l20.8-12%22/%3E%3Cpath d=%22M13 6l3 3 3-3M13 26l3-3 3 3%22/%3E%3C/g%3E%3C/svg%3E'>
+<style>
+  .nav-inner{height:auto;min-height:56px;padding:9px 0}
+  .nav-links{flex-wrap:wrap;justify-content:flex-end}
+  .plaque{border:1px solid var(--line);border-radius:16px;padding:26px 28px;margin-bottom:22px;
+    background:linear-gradient(160deg,rgba(255,180,90,.10),rgba(120,160,220,.06))}
+  .plaque h3{margin:0 0 6px;font-size:1.4rem;letter-spacing:-.01em;font-family:Georgia,serif}
+  .plaque .who{margin:0 0 8px;font:600 11px/1.3 ui-monospace,Menlo,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--accent2)}
+  .plaque p{margin:14px 0 0;color:var(--dim);font-size:.95rem}
+  .plaque b{color:var(--ink);font-weight:650}
+  .crews{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:14px}
+  .crew{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:rgba(14,19,27,.6);font-size:.82rem;color:var(--dim)}
+  .crew b{display:block;font:600 .64rem ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:#f2d36b;margin-bottom:2px}
+  .stage{border:1px solid var(--line);border-radius:16px;padding:16px 18px;background:rgba(11,15,22,.5);margin-top:18px}
+  .stage h5{margin:16px 0 8px;font:600 .68rem ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  .stage h5:first-child{margin-top:0}
+  canvas.view{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px;background:#0b0f1a}
+  .hud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(14,19,27,.7);margin-top:12px}
+  .hud div{min-width:0}
+  .hud span{display:block;font:600 .6rem ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  .hud b{display:block;font:600 .86rem ui-monospace,Menlo,monospace;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hud div.lit b{color:#ffd56a}
+  .sliders{display:grid;gap:10px;margin-top:12px}
+  .srow{display:grid;grid-template-columns:9em 1fr 6.5em;gap:10px;align-items:center;font-size:.88rem;color:var(--dim)}
+  .srow output{font:600 .9rem ui-monospace,Menlo,monospace;color:#ffd56a;text-align:right}
+  .srow input{width:100%}
+  .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:stretch}
+  .acts .btn.big{flex:1 1 220px;padding:16px 18px;font-size:1.02rem;text-align:left;line-height:1.25}
+  .acts .btn.big small{display:block;font-weight:500;opacity:.8;font-size:.74rem;margin-top:2px}
+  .stage button.btn:disabled{opacity:.35;cursor:not-allowed;transform:none}
+  .keys{margin:10px 0 0;font-size:.8rem;color:var(--dim)}
+  .msg{margin:12px 0 0;padding:12px 16px;border-radius:12px;border:1px solid var(--line);background:rgba(11,15,22,.6);font-size:.92rem;color:var(--dim)}
+  .msg:empty{display:none}
+  .msg b{color:var(--ink)}
+  .verdict{margin:18px 0 0;padding:14px 18px;border-radius:14px;border:1px solid var(--line);font-size:.94rem;color:var(--dim)}
+  .verdict:empty{display:none}
+  .verdict p{margin:0 0 8px}
+  .verdict b{color:var(--ink)}
+  .verdict.good{border-color:rgba(255,213,106,.5);background:rgba(255,213,106,.07)}
+  .verdict.warn{border-color:rgba(160,170,190,.4);background:rgba(160,170,190,.05)}
+  #reveal p{color:var(--dim);font-size:.92rem;margin:10px 0 0}
+  .daybar{font-size:.9rem;color:var(--dim)}
+  @media (max-width:760px){ .hud{grid-template-columns:repeat(2,minmax(0,1fr))} }
+  @media (max-width:640px){ .nav{position:static} .wrap{padding:0 16px} .plaque{padding:20px 18px} .stage{padding:14px 12px} .srow{grid-template-columns:1fr 5.5em} .srow span{grid-column:1/-1} }
+
+  .two{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,3fr);gap:14px;align-items:start}
+  canvas.scope{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:50%;background:#000;max-width:480px;margin:0 auto}
+  .expwrap{height:6px;border-radius:3px;background:rgba(255,255,255,.08);margin-top:10px;overflow:hidden;display:none}
+  .expwrap i{display:block;height:100%;width:0;background:#ffd56a}
+  .album{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+  .pl{margin:0;border:1px solid var(--line);border-radius:10px;padding:6px;background:rgba(14,19,27,.6)}
+  .pl.keep{border-color:rgba(255,213,106,.55)}
+  .pc{aspect-ratio:1;background:#050608;border-radius:6px;display:flex;align-items:center;justify-content:center;overflow:hidden;
+    font:600 .62rem ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;color:rgba(190,200,220,.35)}
+  .pc canvas.pimg{width:100%;height:100%;display:block}
+  .pl figcaption{font-size:.74rem;color:var(--dim);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pl figcaption b{color:#ffd56a;font-family:ui-monospace,Menlo,monospace}
+  .labrow{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,5fr);gap:14px;align-items:start}
+  #board{cursor:default}
+  @media (max-width:760px){ .two,.labrow{grid-template-columns:1fr} .album{grid-template-columns:repeat(2,minmax(0,1fr))} }
+</style>
+</head>
+<body class='plain'>
+
+<nav class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="./"><span class="dot"></span>Drift</a>
+    <div class="nav-links">
+      <a href="./">Home</a>
+      <a href="./#rooms">All rooms</a>
+    </div>
+  </div>
+</nav>
+<script src="nav.js" defer></script>
+
+<header class='page-head'>
+  <div class='wrap'>
+    <p class='kicker'>page ninety-three</p>
+    <h1>The Snow Crystal</h1>
+    <p class='lede'>
+      The frost that froze the rivers brought snow behind it. Two days before Christmas, a storm sets in for the day, and
+      you have a shed with the door open to the cold, a board covered in black velvet, and a bellows camera bolted to a
+      microscope. Every crystal that lands on the board was grown by the cloud it fell through. Most are broken, lopsided,
+      rimed or stuck together. You have the time it takes one to sublimate to find a perfect one and get it on glass.
+    </p>
+  </div>
+</header>
+
+<main>
+
+  <section class='panel'>
+    <div class='wrap'>
+      <div class='plaque'>
+        <p class='who' id='pWho'>—</p>
+        <h3 id='pName'>—</h3>
+        <p id='pBlurb'>—</p>
+        <div class='crews' id='facts'></div>
+      </div>
+
+      <div class='stage'>
+        <h5>The black board, fresh from the snow</h5>
+        <canvas id='board' class='view' width='640' height='380' aria-label='A board covered in black velvet with six snow crystals lying on it. Click one to lift it on to the microscope slide.'></canvas>
+        <div class='hud' aria-live='off'>
+          <div><span>Time</span><b id='hTime'>—</b></div>
+          <div><span>In the cloud</span><b id='hTemp'>—</b></div>
+          <div><span>Humidity</span><b id='hHum'>—</b></div>
+          <div><span>Sky</span><b id='hSky'>—</b></div>
+        </div>
+        <div class='acts'>
+          <button class='btn big' type='button' id='bFall'>Hold the board out<small>—</small></button>
+          <button class='btn ghost' type='button' id='bSkip'>Let this fall go</button>
+        </div>
+      </div>
+      <div class='msg' id='msg' aria-live='polite'></div>
+
+      <div class='stage'>
+        <h5>Through the microscope</h5>
+        <div class='two'>
+          <canvas id='view' class='scope' width='480' height='480' aria-label='The crystal on the slide, seen through the microscope. It blurs when out of focus and slowly loses its tips as it sublimates.'></canvas>
+          <div>
+            <div class='hud' style='grid-template-columns:1fr 1fr;margin-top:0'>
+              <div style='grid-column:1/-1'><span>On the slide</span><b id='hHabit'>—</b></div>
+              <div id='hLeftBox'><span>Still there</span><b id='hLeft'>—</b></div>
+              <div><span>Plates</span><b id='hPlates'>—</b></div>
+            </div>
+            <div class='sliders'>
+              <div class='srow'><span>Focus</span><input type='range' id='sFocus' min='0' max='100' step='1' value='50' aria-label='Focus'><output id='oFocus'>50</output></div>
+              <div class='srow'><span>Exposure</span><input type='range' id='sExp' min='0' max='69' step='1' value='30' aria-label='Exposure in seconds'><output id='oExp'>—</output></div>
+            </div>
+            <div class='acts'>
+              <button class='btn big' type='button' id='bExpose'>Take the cap off the lens<small>Expose a glass plate.</small></button>
+              <button class='btn ghost' type='button' id='bBack'>Brush it off, pick another</button>
+            </div>
+            <div class='expwrap' id='expWrap'><i id='expBar'></i></div>
+            <p class='keys'>Rack the focus until the outline and the ribs are crisp. Light comes up through the crystal from below,
+              so the plate wants more seconds when the sky is dull and the snow is heavy: a few seconds in bright overcast at noon,
+              a minute or more in a hard snowfall late in the afternoon. Every second the crystal is on the slide, its tips are
+              sublimating, faster the warmer the air. <kbd>Enter</kbd> holds the board out and takes the cap off.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class='verdict' id='verdict' aria-live='polite'></div>
+
+      <div class='stage'>
+        <h5>The album: one plate from each fall</h5>
+        <div class='album' id='album'></div>
+      </div>
+
+      <div class='stage'>
+        <h5>What the cloud makes: the habit diagram, with today&rsquo;s storm</h5>
+        <div class='labrow'>
+          <canvas id='diagram' class='view' width='480' height='300' style='cursor:crosshair' aria-label='A chart of crystal shapes by temperature and humidity: plates near freezing, columns and needles around minus five, plates again, then stars and dendrites around minus fifteen, then plates. Gold dots mark each fall of today’s storm. Click anywhere to grow a crystal in those conditions.'></canvas>
+          <div>
+            <canvas id='lab' class='view' width='300' height='300' style='background:#000' aria-label='A crystal growing in the conditions you clicked on the diagram.'></canvas>
+            <p class='keys' id='labOut'>—</p>
+          </div>
+        </div>
+      </div>
+
+      <div class='rack'>
+        <div class='rack-row'>
+          <span class='rack-label'>Day</span>
+          <div class='controls'>
+            <button class='btn small ghost' id='btnDayPrev' type='button'>← Yesterday’s</button>
+            <button class='btn small ghost' id='btnDayToday' type='button'>Today’s</button>
+            <button class='btn small ghost' id='btnDayNext' type='button'>Tomorrow’s →</button>
+          </div>
+          <span class='daybar' id='dayOut'>—</span>
+        </div>
+      </div>
+      <p class='hint canvas-hint'>Every day is a different storm: seven places from Vermont to the summit of Ben Nevis, a winter between 1884 and 1925, and a front that warms or chills the cloud through the day, so the crystals change shape from one fall to the next.</p>
+    </div>
+  </section>
+
+  <section class='panel alt'>
+    <div class='wrap'>
+      <h2>What is real here and what is not</h2>
+      <p class='sub'>
+        Every crystal is grown, not drawn. The storms, the sheds and the scoring are the day&rsquo;s number.
+      </p>
+      <ol class='steps'>
+        <li>
+          <span class='step-n'>01</span>
+          <h3>Grown on a hexagonal grid</h3>
+          <p>Each crystal is Clifford Reiter&rsquo;s 2005 cellular automaton: water vapour diffuses across a grid of
+             hexagons, any cell touching ice collects a little more each step, and a cell freezes when it reaches one.
+             Two numbers, how much vapour there is and how fast the edge collects it, are enough to make plates,
+             sectored plates, stars and fern-like dendrites. Six-fold symmetry is not drawn in; it falls out of the grid.</p>
+        </li>
+        <li>
+          <span class='step-n'>02</span>
+          <h3>Nakaya&rsquo;s diagram</h3>
+          <p>In the 1930s Ukichiro Nakaya grew snow crystals on a rabbit hair in a cold room in Sapporo and found that
+             the shape depends mostly on temperature: plates just below freezing, columns and needles around &minus;5&deg;C,
+             plates again, then the big branching stars around &minus;15&deg;C, and more humidity means more branching.
+             A crystal that falls through two layers keeps a record of both. The page uses a simplified version.</p>
+        </li>
+        <li>
+          <span class='step-n'>03</span>
+          <h3>The black board</h3>
+          <p>Wilson Bentley, a farmer at Jericho, Vermont, made the first photomicrograph of a snow crystal in 1885 and
+             more than five thousand after it. He caught them on a black board, lifted the best on to a glass slide with a
+             splint of wood, and worked in an unheated shed, holding his breath so it would not melt them. Exposures ran from
+             a few seconds to over a minute, by the light.</p>
+        </li>
+        <li>
+          <span class='step-n'>04</span>
+          <h3>What the page simplifies</h3>
+          <p>Real crystals are three-dimensional; this grid is flat, so columns appear end on and needles are drawn
+             rather than grown. The sublimation is a crude rule that eats tips first. And real plates were never scored:
+             Bentley kept the ones he loved, and scratched away the background by hand to make them stand out.</p>
+        </li>
+      </ol>
+
+      <p class='sub afterword'>
+        Ninety-two rooms, and one number doing all the work. Today it brings in a front, cools or warms the cloud by the hour,
+        and decides which of six crystals on the board is worth the plate.
+      </p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class='wrap'>
+    <p>Static HTML, CSS and JavaScript. No trackers, no cookies, nothing stored.</p>
+    <p class='dim'><a href='./'>Back to the front page</a></p>
+  </div>
+</footer>
+
+<script src='snowcrystal.js'></script>
+</body>
+</html>

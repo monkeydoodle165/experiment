@@ -97,7 +97,8 @@
     ["curling.html", "The Curling Pond", "Between Christmas and New Year, thirteen stones"],
     ["firstfoot.html", "The First Foot", "Hogmanay, midnight until three"],
     ["roofbox.html", "The Roof-Box", "Midwinter dawn, five thousand years ago"],
-    ["iceyacht.html", "The Ice Yacht", "Christmas week, one race on the river ice"]
+    ["iceyacht.html", "The Ice Yacht", "Christmas week, one race on the river ice"],
+    ["snowcrystal.html", "The Snow Crystal", "Christmas week, one storm, eight plates"]
   ];
 
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
