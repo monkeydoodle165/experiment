@@ -98,7 +98,8 @@
     ["firstfoot.html", "The First Foot", "Hogmanay, midnight until three"],
     ["roofbox.html", "The Roof-Box", "Midwinter dawn, five thousand years ago"],
     ["iceyacht.html", "The Ice Yacht", "Christmas week, one race on the river ice"],
-    ["snowcrystal.html", "The Snow Crystal", "Christmas week, one storm, eight plates"]
+    ["snowcrystal.html", "The Snow Crystal", "Christmas week, one storm, eight plates"],
+    ["candletree.html", "The Candle Tree", "Christmas Eve, from the bell to bedtime"]
   ];
 
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }

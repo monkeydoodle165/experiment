@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<title>The Candle Tree — Drift</title>
+<meta name='description' content='Christmas Eve, with real candles on a real fir. Clip them on, light them from the top down, ring the bell, and keep the tree shining until bedtime without setting it alight.'>
+<link rel='stylesheet' href='style.css'>
+<link rel='icon' href='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%230b0f1a%22/%3E%3Cpath d=%22M16 4L25 27H7z%22 fill=%22%23285a3b%22/%3E%3Ccircle cx=%2211%22 cy=%2220%22 r=%221.6%22 fill=%22%23ffd56a%22/%3E%3Ccircle cx=%2221%22 cy=%2218%22 r=%221.6%22 fill=%22%23ffd56a%22/%3E%3Ccircle cx=%2216%22 cy=%2211%22 r=%221.6%22 fill=%22%23ffd56a%22/%3E%3C/svg%3E'>
+<style>
+  .nav-inner{height:auto;min-height:56px;padding:9px 0}
+  .nav-links{flex-wrap:wrap;justify-content:flex-end}
+  .plaque{border:1px solid var(--line);border-radius:16px;padding:26px 28px;margin-bottom:22px;
+    background:linear-gradient(160deg,rgba(255,180,90,.10),rgba(120,160,220,.06))}
+  .plaque h3{margin:0 0 6px;font-size:1.4rem;letter-spacing:-.01em;font-family:Georgia,serif}
+  .plaque .who{margin:0 0 8px;font:600 11px/1.3 ui-monospace,Menlo,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--accent2)}
+  .plaque p{margin:14px 0 0;color:var(--dim);font-size:.95rem}
+  .plaque b{color:var(--ink);font-weight:650}
+  .crews{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:14px}
+  .crew{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:rgba(14,19,27,.6);font-size:.82rem;color:var(--dim)}
+  .crew b{display:block;font:600 .64rem ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:#f2d36b;margin-bottom:2px}
+  .stage{border:1px solid var(--line);border-radius:16px;padding:16px 18px;background:rgba(11,15,22,.5);margin-top:18px}
+  .stage h5{margin:16px 0 8px;font:600 .68rem ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  .stage h5:first-child{margin-top:0}
+  canvas.view{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px;background:#0b0f1a}
+  .hud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(14,19,27,.7);margin-top:12px}
+  .hud div{min-width:0}
+  .hud span{display:block;font:600 .6rem ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  .hud b{display:block;font:600 .86rem ui-monospace,Menlo,monospace;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hud div.lit b{color:#ffd56a}
+  .sliders{display:grid;gap:10px;margin-top:12px}
+  .srow{display:grid;grid-template-columns:9em 1fr 6.5em;gap:10px;align-items:center;font-size:.88rem;color:var(--dim)}
+  .srow output{font:600 .9rem ui-monospace,Menlo,monospace;color:#ffd56a;text-align:right}
+  .srow input{width:100%}
+  .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:stretch}
+  .acts .btn.big{flex:1 1 220px;padding:16px 18px;font-size:1.02rem;text-align:left;line-height:1.25}
+  .acts .btn.big small{display:block;font-weight:500;opacity:.8;font-size:.74rem;margin-top:2px}
+  .stage button.btn:disabled{opacity:.35;cursor:not-allowed;transform:none}
+  .keys{margin:10px 0 0;font-size:.8rem;color:var(--dim)}
+  .msg{margin:12px 0 0;padding:12px 16px;border-radius:12px;border:1px solid var(--line);background:rgba(11,15,22,.6);font-size:.92rem;color:var(--dim)}
+  .msg:empty{display:none}
+  .msg b{color:var(--ink)}
+  .verdict{margin:18px 0 0;padding:14px 18px;border-radius:14px;border:1px solid var(--line);font-size:.94rem;color:var(--dim)}
+  .verdict:empty{display:none}
+  .verdict p{margin:0 0 8px}
+  .verdict b{color:var(--ink)}
+  .verdict.good{border-color:rgba(255,213,106,.5);background:rgba(255,213,106,.07)}
+  .verdict.warn{border-color:rgba(160,170,190,.4);background:rgba(160,170,190,.05)}
+  #reveal p{color:var(--dim);font-size:.92rem;margin:10px 0 0}
+  .daybar{font-size:.9rem;color:var(--dim)}
+  @media (max-width:760px){ .hud{grid-template-columns:repeat(2,minmax(0,1fr))} }
+  @media (max-width:640px){ .nav{position:static} .wrap{padding:0 16px} .plaque{padding:20px 18px} .stage{padding:14px 12px} .srow{grid-template-columns:1fr 5.5em} .srow span{grid-column:1/-1} }
+</style>
+</head>
+<body class='plain'>
+
+<nav class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="./"><span class="dot"></span>Drift</a>
+    <div class="nav-links">
+      <a href="./">Home</a>
+      <a href="./#rooms">All rooms</a>
+    </div>
+  </div>
+</nav>
+<script src="nav.js" defer></script>
+
+<header class='page-head'>
+  <div class='wrap'>
+    <p class='kicker'>page ninety-four</p>
+    <h1>The Candle Tree</h1>
+    <p class='lede'>
+      Christmas Eve, and the doors of the best room have been locked all afternoon. For most of the nineteenth
+      century a Christmas tree meant a fir indoors, hung with apples and paper and nuts, and covered in real candles
+      burning a few inches below real needles. It was lit for one evening, watched the whole time, and talked about
+      for years when it went wrong. Tonight you are the one with the taper.
+    </p>
+  </div>
+</header>
+
+<main>
+
+  <section class='panel'>
+    <div class='wrap'>
+      <div class='plaque'>
+        <p class='who' id='pWho'>&mdash;</p>
+        <h3 id='pName'>&mdash;</h3>
+        <p id='pBlurb'>&mdash;</p>
+        <div class='crews' id='facts'></div>
+      </div>
+
+      <div class='stage'>
+        <h5>The tree on its table in the best room</h5>
+        <canvas id='tree' class='view' width='640' height='600' aria-label='A fir tree on a cloth-covered table, hung with apples, nuts, straw stars and paper chains. Gold dots mark where candles can be clipped on. Once lit, each candle shows its flame and glow; scorched needles turn brown, smouldering ones smoke, and burning ones flare.'></canvas>
+        <div class='hud' aria-live='off'>
+          <div><span>Clock</span><b id='hClock'>&mdash;</b></div>
+          <div id='hLightBox'><span>Candles</span><b id='hCand'>&mdash;</b></div>
+          <div><span>Light so far</span><b id='hLight'>&mdash;</b></div>
+          <div><span>Scorch marks</span><b id='hMarks'>&mdash;</b></div>
+        </div>
+        <div class='acts'>
+          <button class='btn big' type='button' id='bLight'>Draw the curtains and light the tree<small>The candles stay where you clipped them.</small></button>
+          <button class='btn big' type='button' id='bBell' style='display:none'>Ring the bell and open the doors<small>The evening begins, and the light starts to count.</small></button>
+          <button class='btn ghost' type='button' id='bFast' style='display:none'>Hurry the evening along</button>
+          <button class='btn ghost' type='button' id='bAgain' style='display:none'>Dress the same tree again</button>
+        </div>
+        <p class='keys'>Each flame sends up a column of hot air. Needles in it brown, then smoulder, then, a couple of seconds later, catch. Click a candle to light or snuff it, and click smoke to dab it with the wet sponge. You have one pair of hands, and reaching over a lit candle singes your cuff.</p>
+      </div>
+      <div class='msg' id='msg' aria-live='polite'></div>
+
+      <div class='verdict' id='verdict' aria-live='polite'></div>
+      <div class='stage' id='chartBox' style='display:none'>
+        <h5>The evening, from the bell to the last candle</h5>
+        <canvas id='chart' class='view' width='640' height='220' aria-label='A chart of the evening. The gold area is the number of candles lit; the red line is the heat of the hottest bough, as a share of what sets it alight; blue bands are open doors.'></canvas>
+      </div>
+
+      <div class='rack'>
+        <div class='rack-row'>
+          <span class='rack-label'>Day</span>
+          <div class='controls'>
+            <button class='btn small ghost' id='btnDayPrev' type='button'>&larr; Yesterday&rsquo;s</button>
+            <button class='btn small ghost' id='btnDayToday' type='button'>Today&rsquo;s</button>
+            <button class='btn small ghost' id='btnDayNext' type='button'>Tomorrow&rsquo;s &rarr;</button>
+          </div>
+          <span class='daybar' id='dayOut'>&mdash;</span>
+        </div>
+      </div>
+      <p class='hint canvas-hint'>Every day is a different Christmas Eve: seven houses from Leipzig to Texas, a spruce, a fir or a pine cut anything from three days to three weeks ago, a box of beeswax, stearin or paraffin candles, and a different run of comings and goings through the door.</p>
+    </div>
+  </section>
+
+  <section class='panel alt'>
+    <div class='wrap'>
+      <h2>What is real here and what is not</h2>
+      <p class='sub'>
+        The habits are real. The heat is a plume formula, not a fire model, and the family is the day&rsquo;s number.
+      </p>
+      <ol class='steps'>
+        <li>
+          <span class='step-n'>01</span>
+          <h3>Nothing above the flame</h3>
+          <p>The advice in household manuals was always the same: set each candle where it has clear air above it,
+             which on a fir means out at the tips of the boughs, where the tier above is shorter. Clip one halfway
+             along a bough and it sits right under the next one up. Hover over any spot before you clip to see the
+             column of heat it would send up.</p>
+        </li>
+        <li>
+          <span class='step-n'>02</span>
+          <h3>Fresh or dry</h3>
+          <p>A newly cut tree is full of sap and very hard to light. One that has stood in a warm room for a couple
+             of weeks is tinder. Spruce dries fastest and drops its needles as it goes; silver fir holds them longest.
+             A bucket of water and a sponge on a pole stood by many a tree, and people really did watch it the whole
+             time it was lit.</p>
+        </li>
+        <li>
+          <span class='step-n'>03</span>
+          <h3>Top down, bottom up</h3>
+          <p>Light from the top, so your arm never passes over a flame; put them out from the bottom, for the same
+             reason. Doors opening make every flame lean at once, and a candle burning down to its last inch flares
+             and gutters. Candles were wired, pinned or, later in the century, clipped on in sprung tin holders.</p>
+        </li>
+        <li>
+          <span class='step-n'>04</span>
+          <h3>What the page simplifies</h3>
+          <p>The tree is flattened into one plane, so a candle is under whatever it looks to be under. Heat from a
+             flame falls off with height and spreads as it rises, roughly as a real plume does, but the numbers are
+             tuned for play, not measured. Real candles also dripped, tilted, and were knocked by children, and electric
+             tree lights, shown in the 1880s, did not replace them in most homes for another fifty years.</p>
+        </li>
+      </ol>
+
+      <p class='sub afterword'>
+        Ninety-four rooms, and one number doing all the work. Tonight it chooses the house, cuts the tree, fills the
+        candle box and decides who comes through the door.
+      </p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class='wrap'>
+    <p>Static HTML, CSS and JavaScript. No trackers, no cookies, nothing stored.</p>
+    <p class='dim'><a href='./'>Back to the front page</a></p>
+  </div>
+</footer>
+
+<script src='candletree.js'></script>
+</body>
+</html>
