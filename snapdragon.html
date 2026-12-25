@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<title>The Snapdragon — Drift</title>
+<meta name='description' content='Christmas night, the lamps out, and a dish of burning brandy full of raisins in the middle of the table. Snatch them out of the blue flames faster than the rest of the family, without burning your fingers.'>
+<link rel='stylesheet' href='style.css'>
+<link rel='icon' href='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%230b0f1a%22/%3E%3Cellipse cx=%2216%22 cy=%2220%22 rx=%2212%22 ry=%226%22 fill=%22%23463a2a%22/%3E%3Cpath d=%22M9 19c1-6 3-8 3-11 2 3 2 6 4 8 1-3 3-5 3-8 2 4 4 7 4 11z%22 fill=%22%236f8fff%22 opacity=%22.85%22/%3E%3Ccircle cx=%2213%22 cy=%2221%22 r=%221.5%22 fill=%22%232a1410%22/%3E%3Ccircle cx=%2219%22 cy=%2222%22 r=%221.5%22 fill=%22%232a1410%22/%3E%3C/svg%3E'>
+<style>
+  .nav-inner{height:auto;min-height:56px;padding:9px 0}
+  .nav-links{flex-wrap:wrap;justify-content:flex-end}
+  .plaque{border:1px solid var(--line);border-radius:16px;padding:26px 28px;margin-bottom:22px;
+    background:linear-gradient(160deg,rgba(255,180,90,.10),rgba(120,160,220,.06))}
+  .plaque h3{margin:0 0 6px;font-size:1.4rem;letter-spacing:-.01em;font-family:Georgia,serif}
+  .plaque .who{margin:0 0 8px;font:600 11px/1.3 ui-monospace,Menlo,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--accent2)}
+  .plaque p{margin:14px 0 0;color:var(--dim);font-size:.95rem}
+  .plaque b{color:var(--ink);font-weight:650}
+  .crews{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:14px}
+  .crew{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:rgba(14,19,27,.6);font-size:.82rem;color:var(--dim)}
+  .crew b{display:block;font:600 .64rem ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:#f2d36b;margin-bottom:2px}
+  .stage{border:1px solid var(--line);border-radius:16px;padding:16px 18px;background:rgba(11,15,22,.5);margin-top:18px}
+  .stage h5{margin:16px 0 8px;font:600 .68rem ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  .stage h5:first-child{margin-top:0}
+  canvas.view{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px;background:#0b0f1a}
+  .hud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(14,19,27,.7);margin-top:12px}
+  .hud div{min-width:0}
+  .hud span{display:block;font:600 .6rem ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  .hud b{display:block;font:600 .86rem ui-monospace,Menlo,monospace;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hud div.lit b{color:#8fb0ff}
+  .hud div.hot b{color:#ff8a6a}
+  .tally{width:100%;border-collapse:collapse;margin:10px 0 4px;font-size:.9rem}
+  .tally td,.tally th{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left}
+  .tally th{font:600 .62rem ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  .tally tr.you td{color:#ffd56a}
+  canvas.view.play{cursor:crosshair;touch-action:none}
+  .sliders{display:grid;gap:10px;margin-top:12px}
+  .srow{display:grid;grid-template-columns:9em 1fr 6.5em;gap:10px;align-items:center;font-size:.88rem;color:var(--dim)}
+  .srow output{font:600 .9rem ui-monospace,Menlo,monospace;color:#ffd56a;text-align:right}
+  .srow input{width:100%}
+  .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:stretch}
+  .acts .btn.big{flex:1 1 220px;padding:16px 18px;font-size:1.02rem;text-align:left;line-height:1.25}
+  .acts .btn.big small{display:block;font-weight:500;opacity:.8;font-size:.74rem;margin-top:2px}
+  .stage button.btn:disabled{opacity:.35;cursor:not-allowed;transform:none}
+  .keys{margin:10px 0 0;font-size:.8rem;color:var(--dim)}
+  .msg{margin:12px 0 0;padding:12px 16px;border-radius:12px;border:1px solid var(--line);background:rgba(11,15,22,.6);font-size:.92rem;color:var(--dim)}
+  .msg:empty{display:none}
+  .msg b{color:var(--ink)}
+  .verdict{margin:18px 0 0;padding:14px 18px;border-radius:14px;border:1px solid var(--line);font-size:.94rem;color:var(--dim)}
+  .verdict:empty{display:none}
+  .verdict p{margin:0 0 8px}
+  .verdict b{color:var(--ink)}
+  .verdict.good{border-color:rgba(255,213,106,.5);background:rgba(255,213,106,.07)}
+  .verdict.warn{border-color:rgba(160,170,190,.4);background:rgba(160,170,190,.05)}
+  #reveal p{color:var(--dim);font-size:.92rem;margin:10px 0 0}
+  .daybar{font-size:.9rem;color:var(--dim)}
+  @media (max-width:760px){ .hud{grid-template-columns:repeat(2,minmax(0,1fr))} }
+  @media (max-width:640px){ .nav{position:static} .wrap{padding:0 16px} .plaque{padding:20px 18px} .stage{padding:14px 12px} .srow{grid-template-columns:1fr 5.5em} .srow span{grid-column:1/-1} }
+</style>
+</head>
+<body class='plain'>
+
+<nav class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="./"><span class="dot"></span>Drift</a>
+    <div class="nav-links">
+      <a href="./">Home</a>
+      <a href="./#rooms">All rooms</a>
+    </div>
+  </div>
+</nav>
+<script src="nav.js" defer></script>
+
+<header class='page-head'>
+  <div class='wrap'>
+    <p class='kicker'>page ninety-five</p>
+    <h1>The Snapdragon</h1>
+    <p class='lede'>
+      Christmas night, the dinner cleared and the pudding long gone. Somebody carries in a wide, shallow dish, tips
+      a handful of raisins into it, pours brandy over them and puts a taper to it. Then the lamps go out. For two
+      hundred years this was the noisiest game of an English Christmas: everyone round the table snatching raisins
+      out of the blue flames, popping them in their mouths still burning, and shutting their mouths to put them out.
+    </p>
+  </div>
+</header>
+
+<main>
+
+  <section class='panel'>
+    <div class='wrap'>
+      <div class='plaque'>
+        <p class='who' id='pWho'>&mdash;</p>
+        <h3 id='pName'>&mdash;</h3>
+        <p id='pBlurb'>&mdash;</p>
+        <div class='crews' id='facts'></div>
+      </div>
+
+      <div class='stage'>
+        <h5>The dish in the middle of the table</h5>
+        <canvas id='dish' class='view play' width='640' height='520' aria-label='A wide dish of brandy seen from your seat at the table, with raisins and almonds floating in it and the family sitting round the rim. Once lit, blue flames flicker across it in shifting patches; raisins that have sat in the flames catch alight themselves. Click a raisin to snatch it.'></canvas>
+        <div class='hud' aria-live='off'>
+          <div class='lit'><span>Flames</span><b id='hFlame'>&mdash;</b></div>
+          <div><span>Your raisins</span><b id='hMine'>&mdash;</b></div>
+          <div id='hFingBox'><span>Fingers</span><b id='hFing'>&mdash;</b></div>
+          <div><span>Left in the dish</span><b id='hLeft'>&mdash;</b></div>
+        </div>
+        <div class='acts'>
+          <button class='btn big' type='button' id='bLight'>Put out the lamps and light the brandy<small>Everyone has been told to keep their hands in their laps until it catches.</small></button>
+          <button class='btn ghost' type='button' id='bAgain' style='display:none'>Pour another dish</button>
+        </div>
+        <p class='keys'>Click (or tap) a raisin to snatch at it. Your hand goes in from your side of the dish and the fingers dip where you clicked, so the flames along the way and at the bottom of the reach are what sting. The flames come and go in patches: wait for a dark spot. A raisin taken while it is still alight counts double, if you are quick enough to shut your mouth on it.</p>
+      </div>
+      <div class='msg' id='msg' aria-live='polite'></div>
+
+      <div class='verdict' id='verdict' aria-live='polite'></div>
+      <div class='stage' id='chartBox' style='display:none'>
+        <h5>The dish, from the taper to the last flicker</h5>
+        <canvas id='chart' class='view' width='640' height='220' aria-label='A chart of the game. The blue area is how much of the dish was burning; the gold line is your score; dots mark your snatches, gold for a catch, grey for a miss, red rings where you were burnt.'></canvas>
+      </div>
+
+      <div class='rack'>
+        <div class='rack-row'>
+          <span class='rack-label'>Day</span>
+          <div class='controls'>
+            <button class='btn small ghost' id='btnDayPrev' type='button'>&larr; Yesterday&rsquo;s</button>
+            <button class='btn small ghost' id='btnDayToday' type='button'>Today&rsquo;s</button>
+            <button class='btn small ghost' id='btnDayNext' type='button'>Tomorrow&rsquo;s &rarr;</button>
+          </div>
+          <span class='daybar' id='dayOut'>&mdash;</span>
+        </div>
+      </div>
+      <p class='hint canvas-hint'>Every day is a different Christmas night: seven houses from a Devon farm kitchen to a Boston parlour, a different dish and a different spirit, and a different family round the table, some bold, some quick, and some who will not put a hand near it until the flames are nearly out.</p>
+    </div>
+  </section>
+
+  <section class='panel alt'>
+    <div class='wrap'>
+      <h2>What is real here and what is not</h2>
+      <p class='sub'>
+        The game is real, and so is the advice. The flames are a noise field burning a fuel map, not a combustion model.
+      </p>
+      <ol class='steps'>
+        <li>
+          <span class='step-n'>01</span>
+          <h3>Snap-dragon</h3>
+          <p>The game was played from at least Shakespeare&rsquo;s time until well into the twentieth century, mostly
+             at Christmas and on Twelfth Night, sometimes at Hallowe&rsquo;en. Raisins were usual; almonds, plums and
+             candied peel turned up too. There was a rhyme for it that began <i>Here he comes with flaming bowl</i>,
+             and the dragon of the name was the flame itself.</p>
+        </li>
+        <li>
+          <span class='step-n'>02</span>
+          <h3>Why the lamps went out</h3>
+          <p>A thin layer of burning spirit gives a pale blue flame that is almost invisible in a lit room, which is
+             exactly why snap-dragon was dangerous with the lamps up. In the dark it shows clearly, and it lights the
+             faces round the table from below in a ghastly blue. Some households threw salt in to turn the flames
+             yellow and make everyone look worse.</p>
+        </li>
+        <li>
+          <span class='step-n'>03</span>
+          <h3>The shallow edge burns out first</h3>
+          <p>The spirit lies deepest in the middle of a dish and thinnest at the rim, so the fire shrinks inwards as
+             it burns. Watered or cheap spirit barely catches and burns in ragged patches; rum and warmed brandy burn
+             hot and fast. A raisin that sits in the flame for a while soaks and catches on its own, which is the one
+             you were supposed to want.</p>
+        </li>
+        <li>
+          <span class='step-n'>04</span>
+          <h3>What the page simplifies</h3>
+          <p>The dish is a grid of cells, each holding a depth of spirit that the flames above it use up; where and
+             when they flicker is a drifting noise pattern, so the dark gaps are real gaps and they really do move.
+             Stings depend on how much flame your fingertips pass through and how long they spend at the bottom of
+             the reach. Nobody here gets a real burn, and nobody should try this at home on a tablecloth.</p>
+        </li>
+      </ol>
+
+      <p class='sub afterword'>
+        Ninety-four rooms, and one number doing all the work. Tonight it chooses the house, pours the spirit, counts
+        the raisins and decides who among the family is the bold one.
+      </p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class='wrap'>
+    <p>Static HTML, CSS and JavaScript. No trackers, no cookies, nothing stored.</p>
+    <p class='dim'><a href='./'>Back to the front page</a></p>
+  </div>
+</footer>
+
+<script src='snapdragon.js'></script>
+</body>
+</html>
