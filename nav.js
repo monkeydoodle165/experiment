@@ -100,7 +100,8 @@
     ["iceyacht.html", "The Ice Yacht", "Christmas week, one race on the river ice"],
     ["snowcrystal.html", "The Snow Crystal", "Christmas week, one storm, eight plates"],
     ["candletree.html", "The Candle Tree", "Christmas Eve, from the bell to bedtime"],
-    ["snapdragon.html", "The Snapdragon", "Christmas night, the lamps out"]
+    ["snapdragon.html", "The Snapdragon", "Christmas night, the lamps out"],
+    ["marilwyd.html", "The Mari Lwyd", "Boxing Night, a verse at the door"]
   ];
 
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }

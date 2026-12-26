@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<title>The Mari Lwyd — Drift</title>
+<meta name='description' content='Boxing Night in a Glamorgan village, and the Mari Lwyd is at the door: a horse skull on a pole under a white sheet, and a party singing verses to be let in. Sing back a rhyming couplet to every one, before the lane loses patience.'>
+<link rel='stylesheet' href='style.css'>
+<link rel='icon' href='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%230b0f1a%22/%3E%3Cpath d=%22M6 14c6-4 14-4 22 1l-1 3H12c-3 0-5-1-6-4z%22 fill=%22%23efe8d6%22/%3E%3Cpath d=%22M12 18h14l-2 3H13z%22 fill=%22%23d8cfb6%22/%3E%3Ccircle cx=%2212%22 cy=%2215%22 r=%221.8%22 fill=%22%235fae5a%22/%3E%3Cpath d=%22M8 13l1-5 3 4z%22 fill=%22%23d44%22/%3E%3C/svg%3E'>
+<style>
+  .nav-inner{height:auto;min-height:56px;padding:9px 0}
+  .nav-links{flex-wrap:wrap;justify-content:flex-end}
+  .plaque{border:1px solid var(--line);border-radius:16px;padding:26px 28px;margin-bottom:22px;
+    background:linear-gradient(160deg,rgba(255,180,90,.10),rgba(120,160,220,.06))}
+  .plaque h3{margin:0 0 6px;font-size:1.4rem;letter-spacing:-.01em;font-family:Georgia,serif}
+  .plaque .who{margin:0 0 8px;font:600 11px/1.3 ui-monospace,Menlo,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--accent2)}
+  .plaque p{margin:14px 0 0;color:var(--dim);font-size:.95rem}
+  .plaque b{color:var(--ink);font-weight:650}
+  .crews{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:14px}
+  .crew{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:rgba(14,19,27,.6);font-size:.82rem;color:var(--dim)}
+  .crew b{display:block;font:600 .64rem ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:#f2d36b;margin-bottom:2px}
+  .stage{border:1px solid var(--line);border-radius:16px;padding:16px 18px;background:rgba(11,15,22,.5);margin-top:18px}
+  .stage h5{margin:16px 0 8px;font:600 .68rem ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  .stage h5:first-child{margin-top:0}
+  canvas.view{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px;background:#0b0f1a}
+  .hud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(14,19,27,.7);margin-top:12px}
+  .hud div{min-width:0}
+  .hud span{display:block;font:600 .6rem ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  .hud b{display:block;font:600 .86rem ui-monospace,Menlo,monospace;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hud div.lit b{color:#8fb0ff}
+  .hud div.hot b{color:#ff8a6a}
+  .tally{width:100%;border-collapse:collapse;margin:10px 0 4px;font-size:.9rem}
+  .tally td,.tally th{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left}
+  .tally th{font:600 .62rem ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  .tally tr.you td{color:#ffd56a}
+  canvas.view.play{cursor:crosshair;touch-action:none}
+  .sliders{display:grid;gap:10px;margin-top:12px}
+  .srow{display:grid;grid-template-columns:9em 1fr 6.5em;gap:10px;align-items:center;font-size:.88rem;color:var(--dim)}
+  .srow output{font:600 .9rem ui-monospace,Menlo,monospace;color:#ffd56a;text-align:right}
+  .srow input{width:100%}
+  .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:stretch}
+  .acts .btn.big{flex:1 1 220px;padding:16px 18px;font-size:1.02rem;text-align:left;line-height:1.25}
+  .acts .btn.big small{display:block;font-weight:500;opacity:.8;font-size:.74rem;margin-top:2px}
+  .stage button.btn:disabled{opacity:.35;cursor:not-allowed;transform:none}
+  .keys{margin:10px 0 0;font-size:.8rem;color:var(--dim)}
+  .msg{margin:12px 0 0;padding:12px 16px;border-radius:12px;border:1px solid var(--line);background:rgba(11,15,22,.6);font-size:.92rem;color:var(--dim)}
+  .msg:empty{display:none}
+  .msg b{color:var(--ink)}
+  .verdict{margin:18px 0 0;padding:14px 18px;border-radius:14px;border:1px solid var(--line);font-size:.94rem;color:var(--dim)}
+  .verdict:empty{display:none}
+  .verdict p{margin:0 0 8px}
+  .verdict b{color:var(--ink)}
+  .verdict.good{border-color:rgba(255,213,106,.5);background:rgba(255,213,106,.07)}
+  .verdict.warn{border-color:rgba(160,170,190,.4);background:rgba(160,170,190,.05)}
+  #reveal p{color:var(--dim);font-size:.92rem;margin:10px 0 0}
+  .daybar{font-size:.9rem;color:var(--dim)}
+  @media (max-width:760px){ .hud{grid-template-columns:repeat(2,minmax(0,1fr))} }
+  @media (max-width:640px){ .nav{position:static} .wrap{padding:0 16px} .plaque{padding:20px 18px} .stage{padding:14px 12px} .srow{grid-template-columns:1fr 5.5em} .srow span{grid-column:1/-1} }
+  .song{min-height:7.5em;margin-top:12px;padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:rgba(14,19,27,.7);font-family:Georgia,serif;font-size:1.04rem;line-height:1.55}
+  .song p{margin:0;color:var(--ink);animation:rise .5s ease}
+  .song p.ph{color:var(--dim);font-family:inherit;font-style:italic}
+  .song p.you{margin-top:10px;color:#ffd56a;font-style:italic}
+  .song u{text-decoration-color:#ffd56a;text-underline-offset:3px}
+  @keyframes rise{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  .clock{height:6px;border-radius:4px;background:rgba(255,255,255,.08);margin-top:10px;overflow:hidden}
+  .clock i{display:block;height:100%;width:100%;background:#ffd56a;transition:width .2s linear}
+  .clock i.low{background:#ff8a6a}
+  .builder{margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:12px;background:rgba(11,15,22,.6)}
+  .line{display:grid;grid-template-columns:6.5em 1fr auto;gap:10px;align-items:center;padding:9px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;cursor:pointer;background:rgba(14,19,27,.5)}
+  .line.focus{border-color:rgba(255,213,106,.6);background:rgba(255,213,106,.06)}
+  .line b{font:600 .62rem ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  .line .ltext{font-family:Georgia,serif;font-size:1rem;color:var(--ink)}
+  .line .ph{color:var(--dim);font-style:italic;font-size:.88rem}
+  .beats{display:flex;gap:4px}
+  .beats i{width:9px;height:9px;border-radius:50%;border:1px solid rgba(200,210,230,.4)}
+  .beats i.f{background:#ffd56a;border-color:#ffd56a}
+  .beats i.x{background:#ff8a6a;border-color:#ff8a6a}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .chip{font:500 .9rem Georgia,serif;color:var(--ink);background:rgba(20,26,38,.9);border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer}
+  .chip small{font:600 .62rem ui-monospace,Menlo,monospace;color:var(--dim);margin-left:6px}
+  .chip:hover{border-color:rgba(255,213,106,.5)}
+  .chip.on{background:rgba(255,213,106,.16);border-color:#ffd56a}
+  .chip.l2{background:rgba(143,176,255,.16);border-color:#8fb0ff}
+  .tally tr.bad td{color:var(--dim)}
+  .tally .ft{color:#ff8a6a;font:600 .7rem ui-monospace,Menlo,monospace;margin-left:4px}
+  @media (max-width:640px){ .line{grid-template-columns:1fr} }
+</style>
+</head>
+<body class='plain'>
+
+<nav class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="./"><span class="dot"></span>Drift</a>
+    <div class="nav-links">
+      <a href="./">Home</a>
+      <a href="./#rooms">All rooms</a>
+    </div>
+  </div>
+</nav>
+<script src="nav.js" defer></script>
+
+<header class='page-head'>
+  <div class='wrap'>
+    <p class='kicker'>page ninety-six</p>
+    <h1>The Mari Lwyd</h1>
+    <p class='lede'>
+      Boxing Night in a village in Glamorgan, and there is singing in the lane. A party of men has come to the door
+      with the Mari Lwyd, a horse&rsquo;s skull on a pole, draped in a white sheet, with ribbons in its ears and
+      bottle-glass for eyes. They sing a verse demanding to be let in. By custom you must sing one back, and they
+      another, and so on, until one side runs out of answers. Hold them on the doorstep as long as you can.
+    </p>
+  </div>
+</header>
+
+<main>
+
+  <section class='panel'>
+    <div class='wrap'>
+      <div class='plaque'>
+        <p class='who' id='pWho'>&mdash;</p>
+        <h3 id='pName'>&mdash;</h3>
+        <p id='pBlurb'>&mdash;</p>
+        <div class='crews' id='facts'></div>
+      </div>
+
+      <div class='stage'>
+        <h5>Out of the top half of the door</h5>
+        <canvas id='scene' class='view' width='640' height='380' aria-label='The view from inside a cottage through the open top half of a stable door, at night. In the snowy lane a party of men stands round a lantern, and in front of them, nearest the door, the Mari Lwyd: a horse skull on a pole under a white sheet, with ribbons and glowing glass eyes. Its jaw snaps as they sing. A bar at the top shows whether the crowd is on the side of the house or the lane.'></canvas>
+        <div class='hud' aria-live='off'>
+          <div><span>Verse</span><b id='hVerse'>&mdash;</b></div>
+          <div><span>Clean answers</span><b id='hClean'>&mdash;</b></div>
+          <div id='hLaneBox'><span>The lane is</span><b id='hLane'>&mdash;</b></div>
+          <div><span>Time to answer</span><b id='hTime'>&mdash;</b></div>
+        </div>
+        <div class='clock'><i id='clockBar'></i></div>
+        <div class='song' id='song' aria-live='polite'></div>
+
+        <div class='builder' id='builder' style='display:none'>
+          <div class='line' id='line1'><b>Line one</b><span class='ltext'></span><span class='beats'></span></div>
+          <div class='line' id='line2'><b>Line two</b><span class='ltext'></span><span class='beats'></span></div>
+          <h5>Openings for line one: answer what they sang</h5>
+          <div class='chips' id='c1'></div>
+          <h5>Openings for line two</h5>
+          <div class='chips' id='c2'></div>
+          <h5>Endings: both must rhyme on their last line</h5>
+          <div class='chips' id='ct'></div>
+          <div class='acts'>
+            <button class='btn' type='button' id='bSing' disabled>Sing it back</button>
+            <button class='btn ghost' type='button' id='bClear'>Start the couplet again</button>
+          </div>
+        </div>
+
+        <div class='acts'>
+          <button class='btn big' type='button' id='bStart'>Open the top of the door<small>Let them sing their first verse. The clock starts when they finish.</small></button>
+          <button class='btn ghost' type='button' id='bAgain' style='display:none'>Send them round again</button>
+        </div>
+        <p class='keys'>Pick an opening for each line and an ending for each. An ending goes to the line that is highlighted; click a line to choose it, and click a chosen piece again to take it back. The small number on each piece is its beats, and the dots show each line filling up to seven. Watch for endings that only rhyme on paper, and for words that have already been sung tonight.</p>
+      </div>
+      <div class='msg' id='msg' aria-live='polite'></div>
+
+      <div class='verdict' id='verdict' aria-live='polite'></div>
+
+      <div class='rack'>
+        <div class='rack-row'>
+          <span class='rack-label'>Day</span>
+          <div class='controls'>
+            <button class='btn small ghost' id='btnDayPrev' type='button'>&larr; Yesterday&rsquo;s</button>
+            <button class='btn small ghost' id='btnDayToday' type='button'>Today&rsquo;s</button>
+            <button class='btn small ghost' id='btnDayNext' type='button'>Tomorrow&rsquo;s &rarr;</button>
+          </div>
+          <span class='daybar' id='dayOut'>&mdash;</span>
+        </div>
+      </div>
+      <p class='hint canvas-hint'>Every day is a different door: seven villages from Llangynwyd to Llantwit Major, a year between 1820 and 1908, a different leader with his own store of verses and his own patience, and a different order of verses, so the rhyme words get used up differently every night.</p>
+    </div>
+  </section>
+
+  <section class='panel alt'>
+    <div class='wrap'>
+      <h2>What is real here and what is not</h2>
+      <p class='sub'>
+        The custom is real, and so is the contest at the door. The verses are in English, written for this page, and
+        the rules are a tidied-up version of rules that varied from parish to parish.
+      </p>
+      <ol class='steps'>
+        <li>
+          <span class='step-n'>01</span>
+          <h3>The grey mare</h3>
+          <p>The Mari Lwyd (usually taken to mean the grey mare) went round villages in south Wales, above all in
+             Glamorgan and Gwent, in the dark days between Christmas and Twelfth Night. A horse&rsquo;s skull was
+             fixed on a pole, a man got under the sheet hung from it, and a string or a spring let him snap the jaw.
+             The party with it often included a leader, a Punch and a Judy, and sometimes a fiddler or a harper.</p>
+        </li>
+        <li>
+          <span class='step-n'>02</span>
+          <h3>The pwnco</h3>
+          <p>At each door the party sang to be let in, and the people inside sang back with reasons to keep them out.
+             This exchange was the <i>pwnco</i>, and it was in Welsh, made up on the spot or drawn from a stock of
+             verses, and as rude as both sides dared. When the house ran out of answers, or simply gave in, the door
+             opened, the Mari came in snapping at the girls, and there was food, drink and singing.</p>
+        </li>
+        <li>
+          <span class='step-n'>03</span>
+          <h3>Rhyming by ear</h3>
+          <p>This page judges rhyme by sound, in families of words that rhyme when sung, so <i>weight</i> does not
+             go with <i>night</i>, nor <i>plough</i> with <i>snow</i>, however alike they look. A word may only be
+             rhymed on once a night, by either side, which is why the endings run short as the night goes on.</p>
+        </li>
+        <li>
+          <span class='step-n'>04</span>
+          <h3>What the page simplifies</h3>
+          <p>Real answers were whole verses, not couplets put together from pieces, and the beats here are simply
+             syllables counted to fit a seven-beat tune. The crowd in the lane is one number that each clean answer
+             pushes your way and each fault or silence pushes back. And however the contest went, the Mari always
+             got in at the end. That was the point.</p>
+        </li>
+      </ol>
+
+      <p class='sub afterword'>
+        Ninety-five rooms, and one number doing all the work. Tonight it chooses the village and the leader, how
+        many verses he knows, and the order he sings them in, which decides which rhymes you have left.
+      </p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class='wrap'>
+    <p>Static HTML, CSS and JavaScript. No trackers, no cookies, nothing stored.</p>
+    <p class='dim'><a href='./'>Back to the front page</a></p>
+  </div>
+</footer>
+
+<script src='marilwyd.js'></script>
+</body>
+</html>
