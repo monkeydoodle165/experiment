@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<title>The Figure — Drift</title>
+<meta name='description' content='Christmas week on a frozen pond, and the skating club is judging figures. Lay a circle eight on one edge, three times over, ease your lean as you slow so the circles stay true, and change feet only at the centre.'>
+<link rel='stylesheet' href='style.css'>
+<link rel='icon' href='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%230b0f1a%22/%3E%3Ccircle cx=%2210%22 cy=%2216%22 r=%227%22 fill=%22none%22 stroke=%22%23dfeaf7%22 stroke-width=%221.6%22/%3E%3Ccircle cx=%2224%22 cy=%2216%22 r=%227%22 fill=%22none%22 stroke=%22%23dfeaf7%22 stroke-width=%221.6%22/%3E%3Ccircle cx=%2217%22 cy=%2216%22 r=%221.6%22 fill=%22%23ffd56a%22/%3E%3C/svg%3E'>
+<style>
+  .nav-inner{height:auto;min-height:56px;padding:9px 0}
+  .nav-links{flex-wrap:wrap;justify-content:flex-end}
+  .plaque{border:1px solid var(--line);border-radius:16px;padding:26px 28px;margin-bottom:22px;
+    background:linear-gradient(160deg,rgba(255,180,90,.10),rgba(120,160,220,.06))}
+  .plaque h3{margin:0 0 6px;font-size:1.4rem;letter-spacing:-.01em;font-family:Georgia,serif}
+  .plaque .who{margin:0 0 8px;font:600 11px/1.3 ui-monospace,Menlo,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--accent2)}
+  .plaque p{margin:14px 0 0;color:var(--dim);font-size:.95rem}
+  .plaque b{color:var(--ink);font-weight:650}
+  .crews{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:14px}
+  .crew{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:rgba(14,19,27,.6);font-size:.82rem;color:var(--dim)}
+  .crew b{display:block;font:600 .64rem ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:#f2d36b;margin-bottom:2px}
+  .stage{border:1px solid var(--line);border-radius:16px;padding:16px 18px;background:rgba(11,15,22,.5);margin-top:18px}
+  .stage h5{margin:16px 0 8px;font:600 .68rem ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  .stage h5:first-child{margin-top:0}
+  canvas.view{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px;background:#0b0f1a}
+  .hud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(14,19,27,.7);margin-top:12px}
+  .hud div{min-width:0}
+  .hud span{display:block;font:600 .6rem ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  .hud b{display:block;font:600 .86rem ui-monospace,Menlo,monospace;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hud div.lit b{color:#8fb0ff}
+  .hud div.hot b{color:#ff8a6a}
+  .tally{width:100%;border-collapse:collapse;margin:10px 0 4px;font-size:.9rem}
+  .tally td,.tally th{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left}
+  .tally th{font:600 .62rem ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  .tally tr.you td{color:#ffd56a}
+  canvas.view.play{cursor:crosshair;touch-action:none}
+  .sliders{display:grid;gap:10px;margin-top:12px}
+  .srow{display:grid;grid-template-columns:9em 1fr 6.5em;gap:10px;align-items:center;font-size:.88rem;color:var(--dim)}
+  .srow output{font:600 .9rem ui-monospace,Menlo,monospace;color:#ffd56a;text-align:right}
+  .srow input{width:100%}
+  .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:stretch}
+  .acts .btn.big{flex:1 1 220px;padding:16px 18px;font-size:1.02rem;text-align:left;line-height:1.25}
+  .acts .btn.big small{display:block;font-weight:500;opacity:.8;font-size:.74rem;margin-top:2px}
+  .stage button.btn:disabled{opacity:.35;cursor:not-allowed;transform:none}
+  .keys{margin:10px 0 0;font-size:.8rem;color:var(--dim)}
+  .msg{margin:12px 0 0;padding:12px 16px;border-radius:12px;border:1px solid var(--line);background:rgba(11,15,22,.6);font-size:.92rem;color:var(--dim)}
+  .msg:empty{display:none}
+  .msg b{color:var(--ink)}
+  .verdict{margin:18px 0 0;padding:14px 18px;border-radius:14px;border:1px solid var(--line);font-size:.94rem;color:var(--dim)}
+  .verdict:empty{display:none}
+  .verdict p{margin:0 0 8px}
+  .verdict b{color:var(--ink)}
+  .verdict.good{border-color:rgba(255,213,106,.5);background:rgba(255,213,106,.07)}
+  .verdict.warn{border-color:rgba(160,170,190,.4);background:rgba(160,170,190,.05)}
+  #reveal p{color:var(--dim);font-size:.92rem;margin:10px 0 0}
+  .daybar{font-size:.9rem;color:var(--dim)}
+  @media (max-width:760px){ .hud{grid-template-columns:repeat(2,minmax(0,1fr))} }
+  @media (max-width:640px){ .nav{position:static} .wrap{padding:0 16px} .plaque{padding:20px 18px} .stage{padding:14px 12px} .srow{grid-template-columns:1fr 5.5em} .srow span{grid-column:1/-1} }
+  canvas.view.play{cursor:ew-resize}
+  .hold{user-select:none;-webkit-user-select:none;touch-action:none}
+  .gauge-legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:8px;font-size:.8rem;color:var(--dim)}
+  .gauge-legend i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+  .marks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+  .mark{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:rgba(14,19,27,.6);text-align:center}
+  .mark span{display:block;font:600 .6rem ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  .mark b{display:block;font:600 1.7rem Georgia,serif;color:#ffd56a}
+  .mark small{display:block;color:var(--dim);font-size:.76rem}
+</style>
+</head>
+<body class='plain'>
+
+<nav class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="./"><span class="dot"></span>Drift</a>
+    <div class="nav-links">
+      <a href="./">Home</a>
+      <a href="./#rooms">All rooms</a>
+    </div>
+  </div>
+</nav>
+<script src="nav.js" defer></script>
+
+<header class='page-head'>
+  <div class='wrap'>
+    <p class='kicker'>page ninety-seven</p>
+    <h1>The Figure</h1>
+    <p class='lede'>
+      The frost has held into the week after Christmas, the pond is bearing, and the skating club has put out
+      chairs for its judges at the edge of the ice. You are not there to go fast. You are there to lay down an
+      eight: two circles, each on one edge of one skate, touching at a point marked on the ice, and then to skate
+      it twice more exactly on top of itself.
+    </p>
+  </div>
+</header>
+
+<main>
+
+  <section class='panel'>
+    <div class='wrap'>
+      <div class='plaque'>
+        <p class='who' id='pWho'>&mdash;</p>
+        <h3 id='pName'>&mdash;</h3>
+        <p id='pBlurb'>&mdash;</p>
+        <div class='crews' id='facts'></div>
+      </div>
+
+      <div class='stage'>
+        <h5>The ice, from above</h5>
+        <canvas id='ice' class='view play' width='640' height='420' aria-label='A top-down view of a frozen pond scratched by other skaters. A small cross marks the centre of the figure, with two faint chalked circles either side of it. A skater, seen from above, leaves a thin white tracing on the ice as they glide round. A dotted line ahead of them shows where their current lean will carry them, and a gauge in the corner shows their lean.'></canvas>
+        <div class='hud' aria-live='off'>
+          <div><span>Tracing</span><b id='hPass'>&mdash;</b></div>
+          <div><span>Speed</span><b id='hSpeed'>&mdash;</b></div>
+          <div id='hLeanBox'><span>Lean</span><b id='hLean'>&mdash;</b></div>
+          <div id='hOffBox'><span>Off the circle</span><b id='hOff'>&mdash;</b></div>
+        </div>
+        <div class='gauge-legend'>
+          <span><i style='background:#dfeaf7'></i>your tracing</span>
+          <span><i style='background:#8fb0ff'></i>the chalked circle</span>
+          <span><i style='background:#ffd56a'></i>where your lean is taking you</span>
+        </div>
+        <div class='acts'>
+          <button class='btn big' type='button' id='bStart'>Strike off from the centre<small>One strong stroke, then glide. The clock is your speed running out.</small></button>
+          <button class='btn' type='button' id='bPush' disabled>Change feet (Space)</button>
+          <button class='btn' type='button' id='bTurn' disabled style='display:none'>Turn (T)</button>
+          <button class='btn ghost hold' type='button' id='bL'>&larr; Lean left</button>
+          <button class='btn ghost hold' type='button' id='bR'>Lean right &rarr;</button>
+          <button class='btn ghost' type='button' id='bGuide'>Rub out the chalk</button>
+          <button class='btn ghost' type='button' id='bAgain' style='display:none'>Skate it again</button>
+        </div>
+        <p class='keys'>Hold &larr; and &rarr; (or A and D, or drag sideways across the ice, or hold the buttons) to lean. The tighter you lean, the tighter you turn, but the turn you get from a lean depends on your speed: as you slow down, the same lean curls you inward, so you have to ease off all the way round to keep the circle round. Change feet with Space only when you are back at the centre cross.</p>
+      </div>
+      <div class='msg' id='msg' aria-live='polite'></div>
+
+      <div class='verdict' id='verdict' aria-live='polite'></div>
+
+      <div class='rack'>
+        <div class='rack-row'>
+          <span class='rack-label'>Day</span>
+          <div class='controls'>
+            <button class='btn small ghost' id='btnDayPrev' type='button'>&larr; Yesterday&rsquo;s</button>
+            <button class='btn small ghost' id='btnDayToday' type='button'>Today&rsquo;s</button>
+            <button class='btn small ghost' id='btnDayNext' type='button'>Tomorrow&rsquo;s &rarr;</button>
+          </div>
+          <span class='daybar' id='dayOut'>&mdash;</span>
+        </div>
+      </div>
+      <p class='hint canvas-hint'>Every day is a different pond, from Duddingston Loch to the rink at Davos, a winter between 1862 and 1912, a different figure, a different sheet of ice with its own rough patches, a breeze from somewhere, a size of circle the judges expect, and three judges who each care most about something different.</p>
+    </div>
+  </section>
+
+  <section class='panel alt'>
+    <div class='wrap'>
+      <h2>What is real here and what is not</h2>
+      <p class='sub'>
+        The figures are real, and so is the physics of leaning into a curve. The club, its judges and its tests
+        are made up, though clubs like it held tests very like these.
+      </p>
+      <ol class='steps'>
+        <li>
+          <span class='step-n'>01</span>
+          <h3>Figure skating meant figures</h3>
+          <p>For most of the nineteenth century, and in competitions until 1990, &ldquo;figures&rdquo; were the
+             heart of the sport: eights, threes, loops and brackets traced on clean ice and then examined. Judges
+             walked out afterwards to look at the tracings themselves, for flat spots where both edges touched, for
+             circles that wandered, and for second and third tracings that strayed from the first.</p>
+        </li>
+        <li>
+          <span class='step-n'>02</span>
+          <h3>Why you have to keep easing off</h3>
+          <p>A skater on an edge turns because they lean. For a steady curve the lean angle obeys
+             tan&nbsp;&phi;&nbsp;=&nbsp;v&sup2;&nbsp;/&nbsp;(g&nbsp;r), so the radius is r&nbsp;=&nbsp;v&sup2;&nbsp;/&nbsp;(g&nbsp;tan&nbsp;&phi;).
+             Friction and air slow you all the way round, so if you hold the same lean, the circle shrinks into a
+             spiral. Keeping it round means straightening up, smoothly, as you lose speed: about twenty degrees
+             at the start of a circle and a few at the end.</p>
+        </li>
+        <li>
+          <span class='step-n'>03</span>
+          <h3>How the page judges</h3>
+          <p>Each circle is fitted with the best round circle through your tracing. The judges look at how far the
+             tracing strays from that (roundness), how well the two circles match in size and sit on one line, how
+             near the expected size they are, how closely the second and third tracings lie on the first, how far
+             from the centre cross you changed feet, flats (leaning the wrong way, so the edge goes over), and for
+             the three eight, how near the top of the circle you turned.</p>
+        </li>
+        <li>
+          <span class='step-n'>04</span>
+          <h3>What the page simplifies</h3>
+          <p>The skater is a point on one edge, with no body to balance, and you see the ice from directly above,
+             which no skater ever has. Real figures were skated on alternate feet in a set order, and the three
+             turn was a carefully controlled rocking of the blade rather than a key press. The marks are out of
+             six, as they were, but the club tests here are invented.</p>
+        </li>
+      </ol>
+
+      <p class='sub afterword'>
+        Ninety-six rooms, and the same number every day choosing the pond. Today it also chooses the ice, the wind
+        and which way the rough patch lies, and the physics does the rest.
+      </p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class='wrap'>
+    <p>Static HTML, CSS and JavaScript. No trackers, no cookies, nothing stored.</p>
+    <p class='dim'><a href='./'>Back to the front page</a></p>
+  </div>
+</footer>
+
+<script src='figure.js'></script>
+</body>
+</html>
