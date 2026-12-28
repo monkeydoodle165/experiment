@@ -102,7 +102,8 @@
     ["candletree.html", "The Candle Tree", "Christmas Eve, from the bell to bedtime"],
     ["snapdragon.html", "The Snapdragon", "Christmas night, the lamps out"],
     ["marilwyd.html", "The Mari Lwyd", "Boxing Night, a verse at the door"],
-    ["figure.html", "The Figure", "Christmas week, an eight on the pond"]
+    ["figure.html", "The Figure", "Christmas week, an eight on the pond"],
+    ["lantern.html", "The Magic Lantern", "Christmas week, dissolving views"]
   ];
 
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
