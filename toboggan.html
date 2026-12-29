@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<title>The Toboggan — Drift</title>
+<meta name='description' content='Christmas week in St Moritz, and the club is racing head-first down its ice run. Shift your weight and dig in your rakes to ride the banks of Battledore and Shuttlecock without going over the lip, three courses against the clock.'>
+<link rel='stylesheet' href='style.css'>
+<link rel='icon' href='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%230b0f1a%22/%3E%3Cpath d=%22M6 26 C14 22 10 10 26 6%22 fill=%22none%22 stroke=%22%23dfeaf7%22 stroke-width=%224%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%2222%22 cy=%229%22 r=%222.4%22 fill=%22%23ffd56a%22/%3E%3C/svg%3E'>
+<style>
+  .nav-inner{height:auto;min-height:56px;padding:9px 0}
+  .nav-links{flex-wrap:wrap;justify-content:flex-end}
+  .plaque{border:1px solid var(--line);border-radius:16px;padding:26px 28px;margin-bottom:22px;
+    background:linear-gradient(160deg,rgba(255,180,90,.10),rgba(120,160,220,.06))}
+  .plaque h3{margin:0 0 6px;font-size:1.4rem;letter-spacing:-.01em;font-family:Georgia,serif}
+  .plaque .who{margin:0 0 8px;font:600 11px/1.3 ui-monospace,Menlo,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--accent2)}
+  .plaque p{margin:14px 0 0;color:var(--dim);font-size:.95rem}
+  .plaque b{color:var(--ink);font-weight:650}
+  .crews{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:14px}
+  .crew{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:rgba(14,19,27,.6);font-size:.82rem;color:var(--dim)}
+  .crew b{display:block;font:600 .64rem ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:#f2d36b;margin-bottom:2px}
+  .stage{border:1px solid var(--line);border-radius:16px;padding:16px 18px;background:rgba(11,15,22,.5);margin-top:18px}
+  .stage h5{margin:16px 0 8px;font:600 .68rem ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  .stage h5:first-child{margin-top:0}
+  canvas.view{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px;background:#0b0f1a}
+  .hud{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(14,19,27,.7);margin-top:12px}
+  .hud div{min-width:0}
+  .hud span{display:block;font:600 .6rem ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  .hud b{display:block;font:600 .86rem ui-monospace,Menlo,monospace;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hud div.lit b{color:#8fb0ff}
+  .hud div.hot b{color:#ff8a6a}
+  .tally{width:100%;border-collapse:collapse;margin:10px 0 4px;font-size:.9rem}
+  .tally td,.tally th{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left}
+  .tally th{font:600 .62rem ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  .tally tr.you td{color:#ffd56a}
+  canvas.view.play{cursor:crosshair;touch-action:none}
+  .sliders{display:grid;gap:10px;margin-top:12px}
+  .srow{display:grid;grid-template-columns:9em 1fr 6.5em;gap:10px;align-items:center;font-size:.88rem;color:var(--dim)}
+  .srow output{font:600 .9rem ui-monospace,Menlo,monospace;color:#ffd56a;text-align:right}
+  .srow input{width:100%}
+  .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:stretch}
+  .acts .btn.big{flex:1 1 220px;padding:16px 18px;font-size:1.02rem;text-align:left;line-height:1.25}
+  .acts .btn.big small{display:block;font-weight:500;opacity:.8;font-size:.74rem;margin-top:2px}
+  .stage button.btn:disabled{opacity:.35;cursor:not-allowed;transform:none}
+  .keys{margin:10px 0 0;font-size:.8rem;color:var(--dim)}
+  .msg{margin:12px 0 0;padding:12px 16px;border-radius:12px;border:1px solid var(--line);background:rgba(11,15,22,.6);font-size:.92rem;color:var(--dim)}
+  .msg:empty{display:none}
+  .msg b{color:var(--ink)}
+  .verdict{margin:18px 0 0;padding:14px 18px;border-radius:14px;border:1px solid var(--line);font-size:.94rem;color:var(--dim)}
+  .verdict:empty{display:none}
+  .verdict p{margin:0 0 8px}
+  .verdict b{color:var(--ink)}
+  .verdict.good{border-color:rgba(255,213,106,.5);background:rgba(255,213,106,.07)}
+  .verdict.warn{border-color:rgba(160,170,190,.4);background:rgba(160,170,190,.05)}
+  #reveal p{color:var(--dim);font-size:.92rem;margin:10px 0 0}
+  .daybar{font-size:.9rem;color:var(--dim)}
+  @media (max-width:760px){ .hud{grid-template-columns:repeat(2,minmax(0,1fr))} }
+  @media (max-width:640px){ .nav{position:static} .wrap{padding:0 16px} .plaque{padding:20px 18px} .stage{padding:14px 12px} .srow{grid-template-columns:1fr 5.5em} .srow span{grid-column:1/-1} }
+  canvas.view.play{cursor:pointer}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+  .pair canvas{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px;background:#0e141c}
+  .pair p{margin:6px 2px 0;font-size:.78rem;color:var(--dim)}
+  .flash{min-height:1.3em;margin:8px 0 0;font-size:.85rem;color:#ff8a6a}
+  #board{margin-top:14px;overflow-x:auto}
+  @media (max-width:640px){ .pair{grid-template-columns:1fr} }
+  .hold{user-select:none;-webkit-user-select:none;touch-action:none}
+  .gauge-legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:8px;font-size:.8rem;color:var(--dim)}
+  .gauge-legend i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+  .marks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+  .mark{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:rgba(14,19,27,.6);text-align:center}
+  .mark span{display:block;font:600 .6rem ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  .mark b{display:block;font:600 1.7rem Georgia,serif;color:#ffd56a}
+  .mark small{display:block;color:var(--dim);font-size:.76rem}
+</style>
+</head>
+<body class='plain'>
+
+<nav class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="./"><span class="dot"></span>Drift</a>
+    <div class="nav-links">
+      <a href="./">Home</a>
+      <a href="./#rooms">All rooms</a>
+    </div>
+  </div>
+</nav>
+<script src="nav.js" defer></script>
+
+<header class='page-head'>
+  <div class='wrap'>
+    <p class='kicker'>page ninety-nine</p>
+    <h1>The Toboggan</h1>
+    <p class='lede'>
+      Christmas week in the Engadine. The club has spent a month building its run out of snow and water, three
+      quarters of a mile of ice from the Top down past the church to the village of Cresta, and this afternoon it
+      is racing on it. You lie on a steel toboggan, head first, chin a few inches off the ice. You have no brakes
+      and no steering, only your weight, which you can shift to one side, and the spiked rakes on the toes of
+      your boots, which you can dig in.
+    </p>
+  </div>
+</header>
+
+<main>
+
+  <section class='panel'>
+    <div class='wrap'>
+      <div class='plaque'>
+        <p class='who' id='pWho'>&mdash;</p>
+        <h3 id='pName'>&mdash;</h3>
+        <p id='pBlurb'>&mdash;</p>
+        <div class='crews' id='facts'></div>
+      </div>
+
+      <div class='stage'>
+        <h5>The run, from above you</h5>
+        <canvas id='run' class='view play' width='640' height='440' aria-label='A view from just above and behind a rider lying head-first on a toboggan in an ice channel. The channel winds away up the screen between snow banks and pine trees. On the bends the outside wall is tall and pale, and where its lip is low it is edged in red. Boards by the run name the corners, spectators stand on the banks, and straw bales lie beyond the outside of Shuttlecock.'></canvas>
+        <div class='hud' aria-live='off'>
+          <div><span>Course</span><b id='hCourse'>&mdash;</b></div>
+          <div><span>Clock</span><b id='hClock'>&mdash;</b></div>
+          <div><span>Speed</span><b id='hSpeed'>&mdash;</b></div>
+          <div id='hBankBox'><span>On the bank</span><b id='hBank'>&mdash;</b></div>
+          <div id='hRakeBox'><span>Rakes</span><b id='hRake'>&mdash;</b></div>
+          <div><span>Split</span><b id='hSplit'>&mdash;</b></div>
+        </div>
+        <div class='pair'>
+          <div>
+            <canvas id='section' width='320' height='140' aria-label='A cross-section of the ice channel where the rider is now, showing how high up the outside bank they are riding, where the speed is pushing them (a dashed yellow mark) and the lip of the bank.'></canvas>
+            <p>The channel where you are. The dashed mark is where your speed is pushing you up the bank; the dot is where you are. Above the lip you go over.</p>
+          </div>
+          <div>
+            <canvas id='map' width='320' height='140' aria-label='A plan of the whole run from the Top on the left to the finish on the right, with the corners named and a dot for the rider.'></canvas>
+            <p>The whole run, Top on the left. Shuttlecock is marked in red.</p>
+          </div>
+        </div>
+        <p class='flash' id='msg2' aria-live='polite'></p>
+        <div class='acts'>
+          <button class='btn big' type='button' id='bGo'>Push off<small>&mdash;</small></button>
+          <button class='btn' type='button' id='bNext' style='display:none'>Walk back up</button>
+          <button class='btn ghost hold' type='button' id='bL'>&larr; Weight left</button>
+          <button class='btn ghost hold' type='button' id='bRake'>&darr; Dig in the rakes</button>
+          <button class='btn ghost hold' type='button' id='bR'>Weight right &rarr;</button>
+        </div>
+        <p class='keys'>Space to push off. Hold &larr; and &rarr; (or A and D) to shift your weight, and &darr; (or S) to dig in the rakes. On a phone, hold the left or right third of the run to lean and the middle to rake. In a bend the toboggan rides up the outside bank to the height where the bank can hold it; the faster you go, the higher you ride. Coming out of one bend you swing across the channel, and that swing carries you up the next.</p>
+      </div>
+      <div class='msg' id='msg' aria-live='polite'></div>
+      <div id='board'></div>
+
+      <div class='verdict' id='verdict' aria-live='polite'></div>
+
+      <div class='rack'>
+        <div class='rack-row'>
+          <span class='rack-label'>Day</span>
+          <div class='controls'>
+            <button class='btn small ghost' id='btnDayPrev' type='button'>&larr; Yesterday&rsquo;s</button>
+            <button class='btn small ghost' id='btnDayToday' type='button'>Today&rsquo;s</button>
+            <button class='btn small ghost' id='btnDayNext' type='button'>Tomorrow&rsquo;s &rarr;</button>
+          </div>
+          <span class='daybar' id='dayOut'>&mdash;</span>
+        </div>
+      </div>
+      <p class='hint canvas-hint'>Every day is a different race in a different winter between 1886 and 1912: different ice, different weather, a start from the Top or from Junction, a toboggan with or without a sliding seat, the lip of Shuttlecock cut a little higher or lower, and five other riders who each have their own nerve.</p>
+    </div>
+  </section>
+
+  <section class='panel alt'>
+    <div class='wrap'>
+      <h2>What is real here and what is not</h2>
+      <p class='sub'>
+        The run, its famous corners and the way it is ridden are real. The shapes of the corners here are
+        simplified, and the races, riders and times are made up.
+      </p>
+      <ol class='steps'>
+        <li>
+          <span class='step-n'>01</span>
+          <h3>A run built every winter</h3>
+          <p>The Cresta Run at St Moritz was first built in the winter of 1884&ndash;85, and it is still rebuilt
+             from snow and ice every December. Riders go head first on a heavy steel toboggan, steering by shifting
+             their weight and slowing with rakes, spikes on the toes of their boots. From about 1901 toboggans had a
+             sliding seat, which let the rider move their weight much further forward and back. Races are
+             decided on the total time of several courses, and a fall puts you out.</p>
+        </li>
+        <li>
+          <span class='step-n'>02</span>
+          <h3>Shuttlecock</h3>
+          <p>The run&rsquo;s most famous corner is built with a low outside lip, so that a rider who arrives too
+             fast goes over the top into the straw rather than on into worse trouble further down. Riders who come
+             off there can join the Shuttlecock Club and wear its tie. The bend before it, Battledore, bends the
+             other way, so you come out of one swinging across the run towards the outside of the next.</p>
+        </li>
+        <li>
+          <span class='step-n'>03</span>
+          <h3>Why you ride high on a fast bend</h3>
+          <p>To turn on a bend of radius r at speed v you need a sideways push of v&sup2;/r, and on a banked wall
+             the push comes from its slope: the steeper the part of the wall you are on, the harder it can push. So
+             the toboggan rides up the wall until it reaches a slope steep enough, which here is worked out from
+             v&sup2;/(g&nbsp;r). The rider does not settle there at once: they overshoot and swing back like a pendulum,
+             which is what makes two opposite bends close together dangerous. Speed comes from the gradient less
+             the friction of steel runners on ice and the drag of the air.</p>
+        </li>
+        <li>
+          <span class='step-n'>04</span>
+          <h3>What the page simplifies</h3>
+          <p>The corners keep their real names and roughly their real order, but their lengths, radii, gradients
+             and the run&rsquo;s exact profile here are invented to fit the game. The rider is a point that swings up
+             and down the banks, with no body to throw around, and the rakes only slow you down, where a real rider
+             also uses one rake at a time to steer. The races and every rider in the field are made up.</p>
+        </li>
+      </ol>
+
+      <p class='sub afterword'>
+        Ninety-eight rooms, and the hundredth is close. This one goes downhill fast and the only thing that stops
+        you is how much you are willing to slow down.
+      </p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class='wrap'>
+    <p>Static HTML, CSS and JavaScript. No trackers, no cookies, nothing stored.</p>
+    <p class='dim'><a href='./'>Back to the front page</a></p>
+  </div>
+</footer>
+
+<script src='toboggan.js'></script>
+</body>
+</html>
