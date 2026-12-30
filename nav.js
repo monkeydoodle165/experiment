@@ -104,7 +104,8 @@
     ["marilwyd.html", "The Mari Lwyd", "Boxing Night, a verse at the door"],
     ["figure.html", "The Figure", "Christmas week, an eight on the pond"],
     ["lantern.html", "The Magic Lantern", "Christmas week, dissolving views"],
-    ["toboggan.html", "The Toboggan", "Christmas week, head first down the ice"]
+    ["toboggan.html", "The Toboggan", "Christmas week, head first down the ice"],
+    ["pouring.html", "The Pouring", "New Year's Eve, molten lead in cold water"]
   ];
 
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }

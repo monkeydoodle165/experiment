@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<title>The Pouring — Drift</title>
+<meta name='description' content='New Year&rsquo;s Eve, a little before midnight. Melt lead in an old spoon over the candle, tip it into cold water, then turn the piece in front of the flame until its shadow on the wall tells each guest what the coming year will bring.'>
+<link rel='stylesheet' href='style.css'>
+<link rel='icon' href='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%230b0f1a%22/%3E%3Cpath d=%22M9 22c2-6 4 0 7-5s3 3 6-3%22 fill=%22none%22 stroke=%22%23c9ccd3%22 stroke-width=%223.2%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%2223%22 cy=%228%22 r=%222.4%22 fill=%22%23ffd56a%22/%3E%3C/svg%3E'>
+<style>
+  .nav-inner{height:auto;min-height:56px;padding:9px 0}
+  .nav-links{flex-wrap:wrap;justify-content:flex-end}
+  .plaque{border:1px solid var(--line);border-radius:16px;padding:26px 28px;margin-bottom:22px;
+    background:linear-gradient(160deg,rgba(255,180,90,.10),rgba(120,160,220,.06))}
+  .plaque h3{margin:0 0 6px;font-size:1.4rem;letter-spacing:-.01em;font-family:Georgia,serif}
+  .plaque .who{margin:0 0 8px;font:600 11px/1.3 ui-monospace,Menlo,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--accent2)}
+  .plaque p{margin:14px 0 0;color:var(--dim);font-size:.95rem}
+  .plaque b{color:var(--ink);font-weight:650}
+  .crews{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:14px}
+  .crew{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:rgba(14,19,27,.6);font-size:.82rem;color:var(--dim)}
+  .crew b{display:block;font:600 .64rem ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:#f2d36b;margin-bottom:2px}
+  .stage{border:1px solid var(--line);border-radius:16px;padding:16px 18px;background:rgba(11,15,22,.5);margin-top:18px}
+  .stage h5{margin:16px 0 8px;font:600 .68rem ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  .stage h5:first-child{margin-top:0}
+  canvas.view{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px;background:#0b0f1a}
+  .hud{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(14,19,27,.7);margin-top:12px}
+  .hud div{min-width:0}
+  .hud span{display:block;font:600 .6rem ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  .hud b{display:block;font:600 .86rem ui-monospace,Menlo,monospace;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hud div.lit b{color:#8fb0ff}
+  .hud div.hot b{color:#ff8a6a}
+  .tally{width:100%;border-collapse:collapse;margin:10px 0 4px;font-size:.9rem}
+  .tally td,.tally th{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left}
+  .tally th{font:600 .62rem ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  .tally tr.you td{color:#ffd56a}
+  canvas.view.play{cursor:crosshair;touch-action:none}
+  .sliders{display:grid;gap:10px;margin-top:12px}
+  .srow{display:grid;grid-template-columns:9em 1fr 6.5em;gap:10px;align-items:center;font-size:.88rem;color:var(--dim)}
+  .srow output{font:600 .9rem ui-monospace,Menlo,monospace;color:#ffd56a;text-align:right}
+  .srow input{width:100%}
+  .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:stretch}
+  .acts .btn.big{flex:1 1 220px;padding:16px 18px;font-size:1.02rem;text-align:left;line-height:1.25}
+  .acts .btn.big small{display:block;font-weight:500;opacity:.8;font-size:.74rem;margin-top:2px}
+  .stage button.btn:disabled{opacity:.35;cursor:not-allowed;transform:none}
+  .keys{margin:10px 0 0;font-size:.8rem;color:var(--dim)}
+  .msg{margin:12px 0 0;padding:12px 16px;border-radius:12px;border:1px solid var(--line);background:rgba(11,15,22,.6);font-size:.92rem;color:var(--dim)}
+  .msg:empty{display:none}
+  .msg b{color:var(--ink)}
+  .verdict{margin:18px 0 0;padding:14px 18px;border-radius:14px;border:1px solid var(--line);font-size:.94rem;color:var(--dim)}
+  .verdict:empty{display:none}
+  .verdict p{margin:0 0 8px}
+  .verdict b{color:var(--ink)}
+  .verdict.good{border-color:rgba(255,213,106,.5);background:rgba(255,213,106,.07)}
+  .verdict.warn{border-color:rgba(160,170,190,.4);background:rgba(160,170,190,.05)}
+  #reveal p{color:var(--dim);font-size:.92rem;margin:10px 0 0}
+  .daybar{font-size:.9rem;color:var(--dim)}
+  @media (max-width:760px){ .hud{grid-template-columns:repeat(2,minmax(0,1fr))} }
+  @media (max-width:640px){ .nav{position:static} .wrap{padding:0 16px} .plaque{padding:20px 18px} .stage{padding:14px 12px} .srow{grid-template-columns:1fr 5.5em} .srow span{grid-column:1/-1} }
+  canvas.view.play{cursor:pointer}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+  .pair canvas{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px;background:#0e141c}
+  .pair p{margin:6px 2px 0;font-size:.78rem;color:var(--dim)}
+  .flash{min-height:1.3em;margin:8px 0 0;font-size:.85rem;color:#ff8a6a}
+  #board{margin-top:14px;overflow-x:auto}
+  @media (max-width:640px){ .pair{grid-template-columns:1fr} }
+  .hold{user-select:none;-webkit-user-select:none;touch-action:none}
+  .gauge-legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:8px;font-size:.8rem;color:var(--dim)}
+  .gauge-legend i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+  .marks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+  .mark{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:rgba(14,19,27,.6);text-align:center}
+  .mark span{display:block;font:600 .6rem ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  .mark b{display:block;font:600 1.7rem Georgia,serif;color:#ffd56a}
+  .mark small{display:block;color:var(--dim);font-size:.76rem}
+</style>
+<style>
+  .scene-grid{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:12px;align-items:start}
+  .scene-grid canvas{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px;background:#0b0f1a}
+  .scene-grid p{margin:6px 2px 0;font-size:.78rem;color:var(--dim)}
+  canvas#scene.turnable,canvas#piece.turnable{cursor:grab;touch-action:none}
+  .signs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:10px}
+  .sign{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;text-align:left;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:rgba(14,19,27,.6);color:var(--dim);font:inherit;font-size:.8rem;cursor:pointer}
+  .sign.idle{cursor:default;opacity:.7}
+  button.sign:hover,button.sign:focus-visible{border-color:#ffd56a;outline:none}
+  .sign img{display:block;width:44px;height:44px;border-radius:6px;background:#1a130d}
+  .sign b{display:block;color:var(--ink);font-size:.9rem}
+  .sign b em{font-style:normal;color:#ffd56a}
+  .sign small{display:block;line-height:1.3}
+  .sign i{display:block;height:4px;border-radius:2px;margin-top:5px;background:linear-gradient(90deg,#ffd56a var(--w),rgba(255,255,255,.08) var(--w))}
+  .sign strong{font:600 .95rem ui-monospace,Menlo,monospace;color:#ffd56a}
+  .sign.suits{border-color:rgba(255,213,106,.35)}
+  #sill{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px;margin-top:14px}
+  .snd{font-size:.82rem;color:var(--dim);display:inline-flex;gap:6px;align-items:center;margin-left:auto}
+  @media (max-width:700px){ .scene-grid{grid-template-columns:1fr} .scene-grid #piece{max-width:220px} }
+</style>
+</head>
+<body class='plain'>
+
+<nav class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="./"><span class="dot"></span>Drift</a>
+    <div class="nav-links">
+      <a href="./">Home</a>
+      <a href="./#rooms">All rooms</a>
+    </div>
+  </div>
+</nav>
+<script src="nav.js" defer></script>
+
+<header class='page-head'>
+  <div class='wrap'>
+    <p class='kicker'>page one hundred</p>
+    <h1>The Pouring</h1>
+    <p class='lede'>
+      New Year&rsquo;s Eve, three quarters of an hour before midnight. There is a bowl of cold water on the table, a
+      candle, an old iron spoon and a little heap of lead. One by one the household melts a piece in the spoon over the
+      flame and tips it into the water, where it freezes with a hiss into something strange. Then the piece is held up
+      between the candle and the wall, and everyone stares at its shadow and argues about what it is, because whatever
+      it is will happen in the coming year.
+    </p>
+  </div>
+</header>
+
+<main>
+
+  <section class='panel'>
+    <div class='wrap'>
+      <div class='plaque'>
+        <p class='who' id='pWho'>&mdash;</p>
+        <h3 id='pName'>&mdash;</h3>
+        <p id='pBlurb'>&mdash;</p>
+        <div class='crews' id='facts'></div>
+      </div>
+
+      <div class='stage'>
+        <h5>The table, then the wall</h5>
+        <div class='scene-grid'>
+          <div>
+            <canvas id='scene' width='640' height='400' aria-label='A candle-lit table with a candle, a bowl of cold water and an old iron spoon holding a nugget of metal. Once a piece has been poured, the view turns to the wall behind the candle, where the shadow of the piece is thrown large and soft.'></canvas>
+          </div>
+          <div>
+            <canvas id='piece' width='200' height='200' aria-label='A close view of the poured piece of metal, turned the way you are holding it.'></canvas>
+            <p>The piece in your fingers. Drag it, here or on the wall, to turn it; hold Shift (or the right button) to roll it.</p>
+          </div>
+        </div>
+        <div class='hud' aria-live='off'>
+          <div><span>Pouring for</span><b id='hGuest'>&mdash;</b></div>
+          <div id='hStateBox'><span>In the spoon</span><b id='hState'>&mdash;</b></div>
+          <div><span>Temperature</span><b id='hTemp'>&mdash;</b></div>
+          <div><span>Above melting</span><b id='hHeat'>&mdash;</b></div>
+          <div><span>Poured</span><b id='hPoured'>&mdash;</b></div>
+          <div><span>Clock</span><b id='hClock'>&mdash;</b></div>
+        </div>
+        <div class='acts'>
+          <button class='btn big hold' type='button' id='bHeat'>Hold it in the flame<small>Hold the button, or H. Let go to take it out.</small></button>
+          <button class='btn big hold' type='button' id='bPour'>Tip it into the water<small>Hold to tip further and pour faster. Let go and it stays at that angle.</small></button>
+          <button class='btn' type='button' id='bNext' style='display:none'>Pass the spoon</button>
+          <button class='btn' type='button' id='bAgain' style='display:none'>Pour the whole evening again</button>
+        </div>
+        <div id='readBox' style='display:none'>
+          <div class='acts'>
+            <button class='btn ghost small' type='button' id='bYL'>&#8630; Turn left</button>
+            <button class='btn ghost small' type='button' id='bYR'>Turn right &#8631;</button>
+            <button class='btn ghost small' type='button' id='bPU'>Tip back</button>
+            <button class='btn ghost small' type='button' id='bPD'>Tip forward</button>
+            <button class='btn ghost small' type='button' id='bRL'>Roll &#10226;</button>
+            <button class='btn ghost small' type='button' id='bRR'>Roll &#10227;</button>
+          </div>
+          <h5 style='margin-top:16px'>What the table can see in it</h5>
+        </div>
+        <div class='signs' id='signs'></div>
+        <p class='keys'>The hotter the metal when it hits the water, the more it splashes into fine branches; only just melted, it freezes in a lump. Pour slowly and it is drawn out into a long drip; dawdle and it freezes in the spoon. Keep it in the flame too long and it grows a dull crust. When the shadow is up, turn the piece with the arrow keys and Q and E, or by dragging. Point at a sign to see its outline laid over the shadow, and click it to read the piece that way. A &#9733; marks the signs the guest is hoping for.</p>
+        <label class='snd'><input type='checkbox' id='snd' checked> Sound (the hiss, and the bells at midnight)</label>
+      </div>
+      <div class='msg' id='msg' aria-live='polite'></div>
+
+      <div class='verdict' id='verdict' aria-live='polite'></div>
+      <canvas id='sill' width='900' height='170' aria-label='The windowsill, with each guest&rsquo;s piece shown by the shadow it was read from and the sign it was read as.'></canvas>
+
+      <div class='rack'>
+        <div class='rack-row'>
+          <span class='rack-label'>Day</span>
+          <div class='controls'>
+            <button class='btn small ghost' id='btnDayPrev' type='button'>&larr; Yesterday&rsquo;s</button>
+            <button class='btn small ghost' id='btnDayToday' type='button'>Today&rsquo;s</button>
+            <button class='btn small ghost' id='btnDayNext' type='button'>Tomorrow&rsquo;s &rarr;</button>
+          </div>
+          <span class='daybar' id='dayOut'>&mdash;</span>
+        </div>
+      </div>
+      <p class='hint canvas-hint'>Every day is a different New Year&rsquo;s Eve in a different house and a year between 1860 and 1913: lead, tin or a box of old toy soldiers to melt, a candle that burns hotter or cooler, and five people round the table, each hoping for something different.</p>
+    </div>
+  </section>
+
+  <section class='panel alt'>
+    <div class='wrap'>
+      <h2>What is real here and what is not</h2>
+      <p class='sub'>
+        The custom, the signs and the way the metal behaves are real. The houses and the people are made up, and the
+        way the page decides what a shadow looks like is its own invention.
+      </p>
+      <ol class='steps'>
+        <li>
+          <span class='step-n'>01</span>
+          <h3>Molybdomancy</h3>
+          <p>Telling the future from molten lead dropped into water is very old, and on New Year&rsquo;s Eve it
+             became a household game across the German-speaking lands as <i>Bleigie&szlig;en</i>, in Finland as
+             <i>uudenvuodentina</i> and in Estonia as <i>tinavalamine</i>. People used lead, tin, or whatever soft
+             metal was in the house, old toy soldiers included. The shapes were read straight, and also by their
+             shadows on the wall. In recent years the EU has restricted lead in consumer products, so the German kits
+             now use tin or wax, and Finland stopped selling the lead ones in 2018.</p>
+        </li>
+        <li>
+          <span class='step-n'>02</span>
+          <h3>What the signs mean</h3>
+          <p>The meanings here are the common ones from old lists: a heart for love, a ring or a bell for a wedding,
+             a ship for a journey, a bird for news, a key for a new start, a pig, a fish or a money bag for plenty, a
+             horseshoe or a star for luck, a tree for health. The lists never fully agree, and a reading was always
+             partly what the person holding the piece was willing to see.</p>
+        </li>
+        <li>
+          <span class='step-n'>03</span>
+          <h3>Why heat changes the shape</h3>
+          <p>Molten metal hitting cold water loses its heat almost instantly. Metal that is only just above its
+             melting point freezes as soon as it arrives, so it stays in a lump. Hotter metal stays liquid for a
+             moment longer, and in that moment the boiling film of steam round it tears it apart into fingers,
+             twigs and needles. A slow pour lets each part freeze before the next arrives, which draws it out. Kept
+             too hot for too long in the open, lead and tin grow a skin of oxide, the dross.</p>
+        </li>
+        <li>
+          <span class='step-n'>04</span>
+          <h3>What the page simplifies</h3>
+          <p>Each piece is built from a few dozen to a few hundred small spheres grown into lumps and branches from
+             how hot it was, how slowly it was poured and how much reached the water, and its shadow is drawn as if
+             the candle were far away. To judge a reading, the page reduces the shadow and each sign to a small grid,
+             each centred and scaled to the same area, and measures how much they overlap. Because a lump overlaps
+             a heart far better than a key, each sign is scored against what chance gives it, using thousands of
+             pieces poured in advance.</p>
+        </li>
+      </ol>
+
+      <p class='sub afterword'>
+        A hundred changes. The first room was a garden that grew where you pointed; the hundredth is a lump of metal that
+        means whatever you can make everyone believe. Happy New Year.
+      </p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class='wrap'>
+    <p>Static HTML, CSS and JavaScript. No trackers, no cookies, nothing stored.</p>
+    <p class='dim'><a href='./'>Back to the front page</a></p>
+  </div>
+</footer>
+
+<script src='pouring.js'></script>
+</body>
+</html>
