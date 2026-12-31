@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<title>The Dip — Drift</title>
+<meta name='description' content='New Year&rsquo;s Day, and the swimming club is racing out to the boat and back in water a few degrees above freezing. Wade in, keep your breathing slow through the cold shock, time your breaths between the crests and get back before your arms give out.'>
+<link rel='stylesheet' href='style.css'>
+<link rel='icon' href='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%230b0f1a%22/%3E%3Cpath d=%22M3 20c4-4 6 4 10 0s6 4 10 0 4 2 6 1%22 fill=%22none%22 stroke=%22%237fb4d8%22 stroke-width=%223%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%2216%22 cy=%2214%22 r=%223.6%22 fill=%22%23ffd56a%22/%3E%3C/svg%3E'>
+<style>
+  .nav-inner{height:auto;min-height:56px;padding:9px 0}
+  .nav-links{flex-wrap:wrap;justify-content:flex-end}
+  .plaque{border:1px solid var(--line);border-radius:16px;padding:26px 28px;margin-bottom:22px;
+    background:linear-gradient(160deg,rgba(255,180,90,.10),rgba(120,160,220,.06))}
+  .plaque h3{margin:0 0 6px;font-size:1.4rem;letter-spacing:-.01em;font-family:Georgia,serif}
+  .plaque .who{margin:0 0 8px;font:600 11px/1.3 ui-monospace,Menlo,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--accent2)}
+  .plaque p{margin:14px 0 0;color:var(--dim);font-size:.95rem}
+  .plaque b{color:var(--ink);font-weight:650}
+  .crews{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:14px}
+  .crew{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:rgba(14,19,27,.6);font-size:.82rem;color:var(--dim)}
+  .crew b{display:block;font:600 .64rem ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:#f2d36b;margin-bottom:2px}
+  .stage{border:1px solid var(--line);border-radius:16px;padding:16px 18px;background:rgba(11,15,22,.5);margin-top:18px}
+  .stage h5{margin:16px 0 8px;font:600 .68rem ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  .stage h5:first-child{margin-top:0}
+  canvas.view{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px;background:#0b0f1a}
+  .hud{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(14,19,27,.7);margin-top:12px}
+  .hud div{min-width:0}
+  .hud span{display:block;font:600 .6rem ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  .hud b{display:block;font:600 .86rem ui-monospace,Menlo,monospace;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hud div.lit b{color:#8fb0ff}
+  .hud div.hot b{color:#ff8a6a}
+  .tally{width:100%;border-collapse:collapse;margin:10px 0 4px;font-size:.9rem}
+  .tally td,.tally th{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left}
+  .tally th{font:600 .62rem ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  .tally tr.you td{color:#ffd56a}
+  canvas.view.play{cursor:crosshair;touch-action:none}
+  .sliders{display:grid;gap:10px;margin-top:12px}
+  .srow{display:grid;grid-template-columns:9em 1fr 6.5em;gap:10px;align-items:center;font-size:.88rem;color:var(--dim)}
+  .srow output{font:600 .9rem ui-monospace,Menlo,monospace;color:#ffd56a;text-align:right}
+  .srow input{width:100%}
+  .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:stretch}
+  .acts .btn.big{flex:1 1 220px;padding:16px 18px;font-size:1.02rem;text-align:left;line-height:1.25}
+  .acts .btn.big small{display:block;font-weight:500;opacity:.8;font-size:.74rem;margin-top:2px}
+  .stage button.btn:disabled{opacity:.35;cursor:not-allowed;transform:none}
+  .keys{margin:10px 0 0;font-size:.8rem;color:var(--dim)}
+  .msg{margin:12px 0 0;padding:12px 16px;border-radius:12px;border:1px solid var(--line);background:rgba(11,15,22,.6);font-size:.92rem;color:var(--dim)}
+  .msg:empty{display:none}
+  .msg b{color:var(--ink)}
+  .verdict{margin:18px 0 0;padding:14px 18px;border-radius:14px;border:1px solid var(--line);font-size:.94rem;color:var(--dim)}
+  .verdict:empty{display:none}
+  .verdict p{margin:0 0 8px}
+  .verdict b{color:var(--ink)}
+  .verdict.good{border-color:rgba(255,213,106,.5);background:rgba(255,213,106,.07)}
+  .verdict.warn{border-color:rgba(160,170,190,.4);background:rgba(160,170,190,.05)}
+  #reveal p{color:var(--dim);font-size:.92rem;margin:10px 0 0}
+  .daybar{font-size:.9rem;color:var(--dim)}
+  @media (max-width:760px){ .hud{grid-template-columns:repeat(2,minmax(0,1fr))} }
+  @media (max-width:640px){ .nav{position:static} .wrap{padding:0 16px} .plaque{padding:20px 18px} .stage{padding:14px 12px} .srow{grid-template-columns:1fr 5.5em} .srow span{grid-column:1/-1} }
+  canvas.view.play{cursor:pointer}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+  .pair canvas{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px;background:#0e141c}
+  .pair p{margin:6px 2px 0;font-size:.78rem;color:var(--dim)}
+  .flash{min-height:1.3em;margin:8px 0 0;font-size:.85rem;color:#ff8a6a}
+  #board{margin-top:14px;overflow-x:auto}
+  @media (max-width:640px){ .pair{grid-template-columns:1fr} }
+  .hold{user-select:none;-webkit-user-select:none;touch-action:none}
+  .gauge-legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:8px;font-size:.8rem;color:var(--dim)}
+  .gauge-legend i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+  .marks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+  .mark{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:rgba(14,19,27,.6);text-align:center}
+  .mark span{display:block;font:600 .6rem ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  .mark b{display:block;font:600 1.7rem Georgia,serif;color:#ffd56a}
+  .mark small{display:block;color:var(--dim);font-size:.76rem}
+</style>
+<style>
+  .lungs{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px;background:#0e141c;margin-top:12px}
+  .lungcap{margin:6px 2px 0;font-size:.78rem;color:var(--dim)}
+  #chart{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px;background:#0e141c;margin-top:12px}
+  .hud div.cold b{color:#7fd0ff}
+</style>
+</head>
+<body class='plain'>
+
+<nav class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="./"><span class="dot"></span>Drift</a>
+    <div class="nav-links">
+      <a href="./">Home</a>
+      <a href="./#rooms">All rooms</a>
+    </div>
+  </div>
+</nav>
+<script src="nav.js" defer></script>
+
+<header class='page-head'>
+  <div class='wrap'>
+    <p class='kicker'>page one hundred and one</p>
+    <h1>The Dip</h1>
+    <p class='lede'>
+      New Year&rsquo;s Day, a little before noon. The swimming club&rsquo;s boat is moored out beyond the breakers
+      with a red buoy beside it, half the town is on the beach in overcoats, and the water is a few degrees above
+      freezing. The race is out round the buoy and back to the flag at the water&rsquo;s edge, on handicap, so the
+      slow swimmers went off first. The cold will try to make you gasp. Do not let it.
+    </p>
+  </div>
+</header>
+
+<main>
+
+  <section class='panel'>
+    <div class='wrap'>
+      <div class='plaque'>
+        <p class='who' id='pWho'>&mdash;</p>
+        <h3 id='pName'>&mdash;</h3>
+        <p id='pBlurb'>&mdash;</p>
+        <div class='crews' id='facts'></div>
+      </div>
+
+      <div class='stage'>
+        <h5>The beach, the buoy and the boat</h5>
+        <canvas id='sea' class='view play' width='640' height='340' aria-label='A side view of a winter beach and the sea, cut away so you can see the sea bed shelving down beneath the water. Spectators in overcoats stand on the beach by a flag at the water&rsquo;s edge. Out at sea a rowing boat is moored beside a red buoy. Swimmers in coloured caps wade and swim out towards it, and waves roll in towards the shore.'></canvas>
+        <div class='hud' aria-live='off'>
+          <div><span>Clock</span><b id='hClock'>&mdash;</b></div>
+          <div><span>Where</span><b id='hWhere'>&mdash;</b></div>
+          <div><span>Speed</span><b id='hSpeed'>&mdash;</b></div>
+          <div id='hShockBox'><span>Cold shock</span><b id='hShock'>&mdash;</b></div>
+          <div id='hRateBox'><span>Breathing</span><b id='hRate'>&mdash;</b></div>
+          <div id='hAirBox'><span>Need for air</span><b id='hAir'>&mdash;</b></div>
+          <div id='hArmsBox'><span>Arms</span><b id='hArms'>&mdash;</b></div>
+          <div id='hFaceBox'><span>Face</span><b id='hFace'>&mdash;</b></div>
+          <div id='hHeadBox'><span>Head</span><b id='hHead'>&mdash;</b></div>
+        </div>
+        <canvas id='lungs' class='lungs' width='640' height='120' aria-label='A trace of your breathing over the last twenty seconds: the line rises as you breathe in and falls as you breathe out. Gasps are marked in red, mouthfuls of sea in blue, and the moments when a crest was over your face are shaded.'></canvas>
+        <p class='lungcap'>Your breathing over the last twenty seconds. Long, slow breaths out settle the cold shock. Red marks are gasps you could not stop; blue are mouthfuls of water. Shaded bands are crests breaking over your face: do not breathe in under one.</p>
+        <p class='flash' id='msg2' aria-live='polite'></p>
+        <div class='acts'>
+          <button class='btn big' type='button' id='bGo'>Line up<small>&mdash;</small></button>
+          <button class='btn' type='button' id='bNext' style='display:none'>Towel off and try again</button>
+          <button class='btn ghost hold' type='button' id='bBreath'>Breathe in (Space)</button>
+          <button class='btn ghost hold' type='button' id='bStroke'>&uarr; Wade / stroke</button>
+        </div>
+        <p class='keys'>Hold &uarr; (or W) to wade; once you are swimming, tap it once for each breaststroke, about one a second &mdash; tapping faster does not help. Hold Space to breathe in and let go to breathe out. On land you breathe by yourself; in the water you must do it, or the cold will make you gasp. On a phone, hold the left half of the picture to breathe in and tap or hold the right half to wade and swim.</p>
+      </div>
+      <div class='msg' id='msg' aria-live='polite'></div>
+      <div id='board'></div>
+
+      <div class='verdict' id='verdict' aria-live='polite'></div>
+
+      <div class='rack'>
+        <div class='rack-row'>
+          <span class='rack-label'>Day</span>
+          <div class='controls'>
+            <button class='btn small ghost' id='btnDayPrev' type='button'>&larr; Yesterday&rsquo;s</button>
+            <button class='btn small ghost' id='btnDayToday' type='button'>Today&rsquo;s</button>
+            <button class='btn small ghost' id='btnDayNext' type='button'>Tomorrow&rsquo;s &rarr;</button>
+          </div>
+          <span class='daybar' id='dayOut'>&mdash;</span>
+        </div>
+      </div>
+      <p class='hint canvas-hint'>Every day is a different swim in a different year between 1895 and 1930: a different beach or lake, a different water temperature, swell, shelving sea bed and distance to the buoy, and five club members who each have their own pace and their own handicap.</p>
+    </div>
+  </section>
+
+  <section class='panel alt'>
+    <div class='wrap'>
+      <h2>What is real here and what is not</h2>
+      <p class='sub'>
+        The way cold water acts on the body is real, simplified and sped up a little. The races, the clubs&rsquo;
+        courses and the swimmers are made up.
+      </p>
+      <ol class='steps'>
+        <li>
+          <span class='step-n'>01</span>
+          <h3>Cold shock</h3>
+          <p>Sudden immersion in cold water sets off an involuntary gasp and then fast, deep breathing that is very
+             hard to control, along with a jump in heart rate and blood pressure. It is strongest in the first thirty
+             seconds or so and usually passes within one to three minutes. It is set off by skin cooling quickly,
+             especially the chest, so wading in steadily is gentler than running in, and the more of you that goes in
+             at once, the harder it hits. A gasp with your face in the water is how most cold-water drownings start.</p>
+        </li>
+        <li>
+          <span class='step-n'>02</span>
+          <h3>Breathing through it</h3>
+          <p>Swimmers learn to ride out the first minute by breathing out slowly and deliberately and not starting to
+             swim until their breathing is back under control. Breathing too fast for too long washes carbon dioxide
+             out of the blood, which brings on tingling hands, dizziness and clumsiness. Here, long breaths out settle
+             the shock faster, and breathing faster than about eighteen times a minute for long makes you light-headed.</p>
+        </li>
+        <li>
+          <span class='step-n'>03</span>
+          <h3>Arms before core</h3>
+          <p>In cold water the muscles and nerves of the arms cool long before the body&rsquo;s core does, and swimming
+             gets weaker and clumsier until a swimmer cannot keep going, often within ten minutes or so in very cold
+             water. That is what usually ends a cold swim, not hypothermia. Here your arms cool faster than real ones
+             would, so that a race of two or three minutes feels it. The core keeps cooling for a while after you are
+             out, the after-drop, as cold blood from the arms and legs comes back in.</p>
+        </li>
+        <li>
+          <span class='step-n'>04</span>
+          <h3>New Year&rsquo;s swims</h3>
+          <p>Winter swimming clubs with Christmas and New Year races and plunges go back to the nineteenth century, and
+             many towns still hold a dip on New Year&rsquo;s Day. The seven places here are real, but the races,
+             handicaps, courses, water temperatures and swimmers are made up, and not every one of these places had a
+             New Year swim in every year the page picks. The waves are a simple regular swell.</p>
+        </li>
+      </ol>
+
+      <p class='sub afterword'>
+        A hundred and one rooms. Last night was molten lead and bells; this morning, by the look of the beach, a lot
+        of people have decided that the best thing for a new year is very cold water.
+      </p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class='wrap'>
+    <p>Static HTML, CSS and JavaScript. No trackers, no cookies, nothing stored.</p>
+    <p class='dim'><a href='./'>Back to the front page</a></p>
+  </div>
+</footer>
+
+<script src='dip.js'></script>
+</body>
+</html>
