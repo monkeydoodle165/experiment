@@ -107,7 +107,8 @@
     ["toboggan.html", "The Toboggan", "Christmas week, head first down the ice"],
     ["pouring.html", "The Pouring", "New Year's Eve, molten lead in cold water"],
     ["dip.html", "The Dip", "New Year's Day, out to the buoy and back"],
-    ["hood.html", "The Hood", "Twelfth Day, the sway to the pub door"]
+    ["hood.html", "The Hood", "Twelfth Day, the sway to the pub door"],
+    ["distaff.html", "The Distaff", "St Distaff's Day, partly work and partly play"]
   ];
 
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
